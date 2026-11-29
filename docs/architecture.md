@@ -1,13 +1,15 @@
 # Application architecture
 
-RateTheLandlord is a single full-stack Next.js application. The Pages Router remains the routing system; this layout is an organization change, not an App Router migration or a backend split.
+Rate The Landlord is a single full-stack Next.js application using the App Router. Pages and API route entry points live under `app/`. Application and domain code lives under `src/`.
 
 ## Top-level boundaries
 
-- `pages/`: Next.js Pages Router entry points, including API routes. Keep route modules focused on HTTP concerns, request validation, authentication/authorization checks, and delegating to application code.
+- `app/`: Next.js App Router layouts and page entry points. Localized pages live under `app/[locale]/` and share its locale-aware layout and providers.
+- `proxy.ts` combines the Auth0 SDK request handler with next-intl locale routing. Auth0 handles `/auth/*` and the localized pages and API routes read the session server-side.
+- `instrumentation.ts` validates runtime configuration at startup and logs errors captured by Next.js as JSON. It also starts the daily review purge on the production-mode Node.js server.
 - `src/`: Application source code. Runtime application modules belong here rather than in new root-level source directories.
 - `migrations/`: Ordered database schema/data migrations. Keep these at the root so database tooling and operational workflows can find them consistently.
-- `messages/`: Translation resources consumed by the existing internationalization setup.
+- `messages/` contains the locale dictionaries that the localized layout reads from disk. Standalone deployments need these files under the server's working directory.
 - `public/`: Static assets served directly by Next.js.
 - `docs/`: Project and architecture documentation.
 
@@ -23,9 +25,9 @@ Keep component tests beside the component they exercise.
 
 ### `src/lib/`
 
-Application and domain logic that is not itself a React component. Existing domain groupings (for example `review/`, `tenant-resource/`, `landlord-tools/`, and `suspicious-landlords/`) should remain cohesive.
+Application and domain logic lives in folders such as `review/`, `tenantResource/`, `landlordTools/`, and `suspiciousLandlords/`. Review mutations and moderation live in `review/mutations/` and `review/moderation/`. Public review queries share the visibility predicate and, where they return complete reviews, the column list in `review/publicReviewSql.ts`.
 
-Database access and other server-only code must only be imported from server-side entry points. Do not import database modules, secrets, or Node-only dependencies into browser components. A later domain refactor can make server-only modules more explicit without mixing that work into this filesystem migration.
+Database access and other server-only code must only be imported from server-side entry points. Do not import database modules, secrets, or Node-only dependencies into browser components.
 
 ### `src/redux/`
 
@@ -43,6 +45,10 @@ Types that are genuinely shared across unrelated parts of the application. Prefe
 
 Global styles and shared styling entry points. Component-specific styling should remain close to the component where practical.
 
+### `src/i18n/`
+
+The next-intl routing configuration and localized navigation wrappers. The router uses unprefixed English URLs and a `/fr-CA` prefix for French.
+
 ## Import conventions
 
 - Use the `@/` alias for application source imports (for example, `@/components/reviews/ReviewComponent` or `@/lib/db`).
@@ -51,14 +57,13 @@ Global styles and shared styling entry points. Component-specific styling should
 - Do not add new application source directories at the repository root.
 - Keep framework and tooling configuration files at the root where their tools expect them.
 
-## Pages Router conventions
+## Router conventions
 
-The root-level `pages/` directory is intentional and must not be moved under `src/` while the application uses the Pages Router. Page and API route modules should compose UI or delegate work; reusable logic should live under `src/`.
+All current pages and API routes use the App Router. Localized public pages belong under `app/[locale]/`, and API endpoints belong under `app/api/`. Keep route modules focused on composing UI or handling HTTP concerns. Put reusable logic under `src/`. Routes that need a database read can call the corresponding server-side service directly.
 
-## Scope of this migration
+## Scope of the source layout
 
-This change establishes a clear source-code boundary while preserving existing module names and internal folder relationships. It deliberately does not rename domains, rewrite business logic, change API behavior, migrate routing systems, or redesign the database layer. Those changes should be made incrementally with tests and dependency boundaries reviewed independently.
-
+Application source remains under `src/`, while framework route entry points remain under `app/`. Preserve public URLs and locale behavior when adding or changing routes.
 
 ## Naming conventions
 
@@ -79,7 +84,7 @@ Use descriptive names; avoid abbreviations unless they are established project o
 
 Do not blindly rename files or directories whose names are part of an external contract:
 
-- Pages Router files and folders define public page and API URLs. Preserve their current paths unless a route migration includes redirects and compatibility coverage.
+- App Router files and folders define public page and API URLs. Preserve their current paths and locale behavior when changing routes.
 - Files under `public/` are served by URL. Preserve paths referenced by HTML, CSS, metadata, sitemap/robots conventions, external integrations, or existing links.
 - Localization message filenames are namespaces consumed by the i18n setup. Rename them only alongside every namespace reference and test.
 - Database migration filenames and their numeric ordering are part of migration discovery and execution.

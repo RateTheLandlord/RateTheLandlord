@@ -9,6 +9,7 @@
 		"tenant-list-3": "Fréquence des avis : un afflux soudain d'avis positifs après une série d'avis négatifs peut indiquer que quelque chose cloche. Les avis authentiques ont tendance à être publiés à un rythme régulier au fil du temps.",
 		"tenant-list-4": "Cohérence : cherchez à identifier une certaine cohérence à travers les avis. Si plusieurs avis mentionnent les mêmes points positifs ou négatifs, ils sont probablement fiables.",
 		"average": "{average} sur 5 étoiles",
+		"score": "{rating} / 5",
 		"total": "Fondé sur {total} avis",
 		"read-total": "Lire {total} avis",
 		"rental-experience": "Lire {total} avis et expériences de location pour {location}",
@@ -23,6 +24,10 @@
 		"stability": "Stabilité résidentielle",
 		"overall": "Dans l'ensemble",
 		"view-other-landlords": "Voir d'autres propriétaires à",
-		"read-other-landlords": "Lire {reviewcount} avis"
+		"read-other-landlords": "Lire {reviewcount} avis",
+		"not-found": {
+			"title": "Nous ne trouvons pas ce propriétaire",
+			"back-home": "Retour à l’accueil"
+		}
 	}
 }

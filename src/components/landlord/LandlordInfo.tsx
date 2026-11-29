@@ -1,5 +1,5 @@
 import { MinusIcon, PlusIcon } from '@heroicons/react/24/solid'
-import Link from 'next/link'
+import { Link } from '@/i18n/navigation'
 import {
 	Disclosure,
 	DisclosureButton,
@@ -24,18 +24,18 @@ const LandlordInfo = ({ name, data }: IProps) => {
 		'tenant-list-4',
 	] as const
 
-	const landlord = decodeURIComponent(name)
+	const landlord = toTitleCase(name)
 	return (
 		<div className='w-full border-b border-b-gray-200'>
 			<div className='rounded-xl bg-gray-50 p-4'>
 				<div className='py-8 text-center sm:py-12'>
 					<h2 className='text-3xl font-bold tracking-tight sm:text-4xl'>
-						{`${toTitleCase(landlord)}`}
+						{landlord}
 					</h2>
 					<p className='mt-2 text-gray-700'>
 						{t('rental-experience', {
 							total: data.total,
-							location: `${toTitleCase(landlord)}`,
+							location: landlord,
 						})}
 					</p>
 				</div>

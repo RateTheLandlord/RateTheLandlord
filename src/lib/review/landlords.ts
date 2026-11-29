@@ -1,4 +1,8 @@
-import { Review } from '@/util/interfaces/Interfaces'
+import {
+	publicReviewColumns,
+	publicReviewCondition,
+} from '@/lib/review/publicReviewSql'
+import type { Review, UserReview } from '@/util/interfaces/Interfaces'
 import sql from '../db'
 import { ILandlordReviews } from './types/Queries'
 import { OtherLandlord } from './types/Review'
@@ -7,19 +11,13 @@ import { FAILED_TO_RETRIEVE_REVIEWS } from '../auth/constants'
 export async function getLandlordReviews(
 	landlord: string,
 ): Promise<ILandlordReviews> {
-	landlord = decodeURIComponent(landlord)
-
 	const normalizedLandlord = landlord.toLocaleUpperCase()
 
-	const reviews = await sql<Review[]>`
-		SELECT *
+	const reviews = await sql<UserReview[]>`
+		SELECT ${publicReviewColumns}
 		FROM review
 		WHERE landlord = ${normalizedLandlord}
-			AND (
-				flagged = false
-				OR (flagged = true AND admin_approved = true)
-			)
-			AND delete_date IS NULL
+			AND ${publicReviewCondition}
 		ORDER BY date_added DESC
 	`
 
@@ -40,18 +38,22 @@ export async function getLandlordReviews(
 			) / 5 AS combined_avg
 		FROM review
 		WHERE landlord = ${normalizedLandlord}
+			AND ${publicReviewCondition}
 	`
 
-	const total = stats[0].count as number
+	const total = Number(stats[0].count)
 
-	const combinedAvg = Math.round(stats[0].combined_avg as number)
+	const roundToOneDecimal = (value: unknown) =>
+		Math.round(Number(value) * 10) / 10
+
+	const combinedAvg = roundToOneDecimal(stats[0].combined_avg)
 
 	const catAverages = {
-		avg_repair: Math.round(stats[0].avg_repair as number),
-		avg_health: Math.round(stats[0].avg_health as number),
-		avg_stability: Math.round(stats[0].avg_stability as number),
-		avg_respect: Math.round(stats[0].avg_respect as number),
-		avg_privacy: Math.round(stats[0].avg_privacy as number),
+		avg_repair: roundToOneDecimal(stats[0].avg_repair),
+		avg_health: roundToOneDecimal(stats[0].avg_health),
+		avg_stability: roundToOneDecimal(stats[0].avg_stability),
+		avg_respect: roundToOneDecimal(stats[0].avg_respect),
+		avg_privacy: roundToOneDecimal(stats[0].avg_privacy),
 	}
 
 	return {
@@ -64,17 +66,22 @@ export async function getLandlordReviews(
 export async function getOtherLandlords(
 	landlord: string,
 ): Promise<OtherLandlord[]> {
-	const topCity = await sql`
-		SELECT
-		city,
-		COUNT(*) as count,
-		MAX(date_added)
+	const [topLocation] = await sql<
+		{ city: string; state: string; country_code: string }[]
+	>`
+		SELECT city, state, country_code
 		FROM review 
 		WHERE landlord = ${landlord.toLocaleUpperCase()}
-		GROUP BY city
+			AND ${publicReviewCondition}
+			AND city IS NOT NULL
+			AND state IS NOT NULL
+			AND country_code IS NOT NULL
+		GROUP BY city, state, country_code
 		ORDER BY COUNT(*) DESC, MAX(date_added) DESC
 		LIMIT 1;
 		`
+
+	if (!topLocation) return []
 
 	const otherLandlords = await sql<OtherLandlord[]>`
 		SELECT
@@ -82,14 +89,17 @@ export async function getOtherLandlords(
 			(AVG(repair) + AVG(health) + AVG(stability) + AVG(privacy) + AVG(respect)) / 5 AS avgrating,
 			COUNT(*) as ReviewCount
 		FROM review
-		WHERE city = ${topCity[0].city as string}
-		AND landlord != ${landlord.toLocaleUpperCase()}
+		WHERE city = ${topLocation.city}
+			AND state = ${topLocation.state}
+			AND country_code = ${topLocation.country_code}
+			AND ${publicReviewCondition}
+			AND landlord != ${landlord.toLocaleUpperCase()}
 		GROUP BY landlord
 		ORDER BY RANDOM()
 		LIMIT 10;
 		`
 	const result = otherLandlords.map((landlord) => {
-		return { ...landlord, topCity: topCity[0].city as string }
+		return { ...landlord, topCity: topLocation.city }
 	})
 	return result
 }
@@ -107,11 +117,7 @@ export async function getLandlordSuggestions(
 	const suggestions = await sql<LandlordSuggestion[]>`
     SELECT DISTINCT landlord, state, country_code FROM review WHERE landlord LIKE ${
 			'%' + landlord.toLocaleUpperCase().trim() + '%'
-		} AND (
-			flagged = false
-			OR (flagged = true AND admin_approved = true)
-		)
-		AND delete_date IS NULL
+		} AND ${publicReviewCondition}
      ORDER BY landlord ASC
       LIMIT 10
     `
@@ -126,18 +132,21 @@ export async function getLandlordSuggestions(
 }
 
 export async function getLandlords(): Promise<string[]> {
-	const landlords = await sql`SELECT DISTINCT landlord FROM review;`
+	const landlords =
+		await sql`SELECT DISTINCT landlord FROM review WHERE ${publicReviewCondition};`
 	return landlords.map(({ landlord }) => landlord as string)
 }
 
 export async function getExistingReviewsForLandlord(
-	inputReview: Review,
-): Promise<Review[]> {
+	inputReview: Pick<Review, 'landlord' | 'zip'>,
+): Promise<Pick<Review, 'review'>[]> {
 	try {
-		return await sql<Review[]>`SELECT REVIEW
-        FROM review
-        WHERE landlord = ${inputReview.landlord.toLocaleUpperCase()}
-          AND ZIP = ${inputReview.zip.toLocaleUpperCase()};`
+		return await sql<Pick<Review, 'review'>[]>`
+			SELECT review
+			FROM review
+			WHERE landlord = ${inputReview.landlord} AND zip = ${inputReview.zip}
+				AND review IS NOT NULL
+		`
 	} catch {
 		throw new Error(FAILED_TO_RETRIEVE_REVIEWS)
 	}

@@ -4,7 +4,7 @@ import { useUser } from '@auth0/nextjs-auth0/client'
 import { ExclamationCircleIcon } from '@heroicons/react/24/outline'
 import { FlagIcon, PencilIcon } from '@heroicons/react/24/solid'
 import { useTranslations } from 'next-intl'
-import Link from 'next/link'
+import { Link } from '@/i18n/navigation'
 import { useState } from 'react'
 import AdsComponent, { AD_UNITS } from '../adsense/Adsense'
 import RatingStars from '../ui/RatingStars'
@@ -134,7 +134,7 @@ const ReviewComponent = ({
 									onClick={() => handleUserDelete(review)}
 									testid={`review-delete-${review.id}`}
 									type='button'
-									label={t('user-edit.remove')}
+									label={t('user-delete.remove')}
 								>
 									{t('user-delete.remove')}
 								</ButtonLight>

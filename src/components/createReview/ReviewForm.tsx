@@ -1,3 +1,6 @@
+'use client'
+
+import { REVIEW_TEXT_LIMIT } from '@/lib/review/submission'
 import { ReviewResponseStatus } from '@/lib/review/types/Responses'
 import { useAppDispatch, useAppSelector } from '@/redux/hooks'
 import { updatePostal, updateProvince } from '@/redux/review/reviewSlice'
@@ -194,10 +197,6 @@ function ReviewForm(): JSX.Element {
 						stability,
 						privacy,
 						respect,
-						flagged: false,
-						flagged_reason: '',
-						admin_approved: false,
-						admin_edited: false,
 						rent,
 					},
 				}),
@@ -322,7 +321,7 @@ function ReviewForm(): JSX.Element {
 							<Spinner />
 						) : (
 							<Button
-								disabled={loading || review.length > 2000}
+								disabled={loading || review.length > REVIEW_TEXT_LIMIT}
 								onClick={handleSubmit}
 							>
 								{t('createreview.review-form.submit')}

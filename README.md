@@ -42,6 +42,8 @@ The application is a full-stack [Next.js](https://nextjs.org/) application. It p
 - **Responsive interface:** React components styled with Tailwind CSS.
 - **Accessibility testing:** Automated component accessibility checks.
 
+See [docs/posthog-events.md](docs/posthog-events.md) for the current PostHog event inventory.
+
 ## Technology Stack
 
 | Area | Technology |
@@ -49,25 +51,25 @@ The application is a full-stack [Next.js](https://nextjs.org/) application. It p
 | Full-stack framework | Next.js 16 |
 | UI library | React |
 | Language | TypeScript |
-| Routing | Next.js Pages Router |
+| Routing | Next.js App Router |
 | Styling | Tailwind CSS 4 |
 | State management | Redux Toolkit and React Redux |
 | Data fetching | SWR |
 | Database | PostgreSQL |
 | Database client | `postgres` |
 | Authentication | Auth0 |
-| Password hashing | bcrypt |
+| Review code hashing | bcrypt |
 | Internationalization | next-intl |
 | Maps | Mapbox GL and react-map-gl |
 | Analytics | PostHog |
 | CAPTCHA | Google reCAPTCHA |
-| Package manager | Bun |
+| Package manager | Bun 1.4.5 |
 | Unit and component testing | Jest and React Testing Library |
 | Accessibility testing | jest-axe |
 | Linting | ESLint |
 | Formatting | Prettier |
 | Git hooks | Husky |
-| Production runtime | Node.js |
+| Production runtime | Node.js 24 |
 | Containerization | Docker |
 
 ## Architecture
@@ -76,25 +78,28 @@ Rate The Landlord is maintained in a **single full-stack repository**. The forme
 
 Next.js handles both the frontend and server-side application functionality, including API routes and database operations.
 
-The application uses the Pages Router. New development should follow the existing routing and architectural conventions rather than introducing the App Router without an explicit migration decision.
+The application uses the Next.js App Router. Localized pages live under `app/[locale]/`, and API routes live under `app/api/`.
 
 ### Repository structure
 
 ```text
 .
 ├── .github/           # GitHub workflows and repository automation
+├── app/               # Next.js App Router layouts, pages, and API routes
+│   ├── [locale]/      # Localized pages
+│   └── api/           # API endpoints
 ├── docs/              # Architecture and project documentation
 ├── migrations/        # Ordered database migrations
 ├── messages/          # Localization messages
-├── pages/             # Next.js Pages Router pages and API routes
+├── proxy.ts           # Auth0 and locale request handling
 ├── public/            # Static assets
 ├── src/               # Application source code
 │   ├── components/    # UI, grouped by feature and shared purpose
-│   ├── lib/            # Domain logic and application services
-│   ├── redux/          # Redux store and state slices
-│   ├── styles/         # Global styles
-│   ├── types/          # Shared TypeScript types
-│   └── util/           # Utilities, hooks, and location data
+│   ├── lib/           # Domain logic and application services
+│   ├── redux/         # Redux store and state slices
+│   ├── styles/        # Global styles
+│   ├── types/         # Shared TypeScript types
+│   └── util/          # Utilities, hooks, and location data
 ├── Dockerfile         # Production container image
 ├── compose.yml        # Docker Compose configuration
 ├── next.config.ts     # Next.js configuration
@@ -102,14 +107,15 @@ The application uses the Pages Router. New development should follow the existin
 └── bun.lock           # Bun dependency lockfile
 ```
 
-The `pages/` directory is intentionally kept at the repository root because Next.js uses it for file-system routing. Route files should stay thin and delegate application work to `src/`. See [docs/architecture.md](docs/architecture.md) for directory responsibilities, placement rules, and naming conventions.
+Route modules should stay focused and delegate reusable work to `src/`. See [docs/architecture.md](docs/architecture.md) for directory responsibilities, placement rules, and naming conventions.
+
 ## Prerequisites
 
 For local development, you will need:
 
 - [Git](https://git-scm.com/)
-- [Bun](https://bun.sh/)
-- [Node.js](https://nodejs.org/) compatible with the installed Next.js version
+- [Bun 1.4.5](https://bun.sh/)
+- [Node.js 24](https://nodejs.org/) (see `.node-version`)
 - PostgreSQL
 - Access to the credentials for any external services required by the features you are developing
 
@@ -149,18 +155,16 @@ Never commit credentials, production secrets, or populated local environment fil
 ### 4. Install dependencies
 
 ```bash
-bun install
+bun install --frozen-lockfile
 ```
 
-Use Bun and the committed lockfile to keep dependency resolution consistent across development environments.
+Use Bun 1.4.5 and the committed lockfile to keep dependency resolution consistent across development environments. The production build and runtime use Node.js 24, matching CI and the Docker image.
 
 ### 5. Configure PostgreSQL
 
 Create a development database and set `DATABASE_URL` in `.env`.
 
-Apply the SQL migrations from `migrations/` in the order required by the application.
-
-See [Database](#database) for more information.
+Apply the migrations using the command in [Database](#database).
 
 ### 6. Start the development server
 
@@ -176,32 +180,27 @@ Next.js provides hot reloading during development.
 
 ## Environment Configuration
 
-The repository includes an `.env.example` file. Use it as the starting point and consult the source code for any additional variables required by the feature you are working on.
+Copy `.env.example` for local development. The server checks `DATABASE_URL` on startup. During `bun run dev`, you may leave all five Auth0 variables empty. If you set any of them, supply the complete set. A production-mode server, including the staging Docker container, requires the complete Auth0 configuration and `CAPTCHA_SECRET_KEY`.
 
 | Variable | Purpose |
 | --- | --- |
-| `NEXT_PUBLIC_ENVIRONMENT` | Identifies the current application environment |
+| `NEXT_PUBLIC_ENVIRONMENT` | `production` enables indexing and ads. `development` disables indexing and skips AI moderation for new submissions. |
 | `PORT` | Application server port |
-| `ORIGIN_URL` | Server-side application origin |
-| `NEXT_PUBLIC_ORIGIN_URL` | Public application origin |
+| `ORIGIN_URL` | Origin allowed by the routes that set CORS headers |
 | `DATABASE_URL` | PostgreSQL connection string |
-| `AUTH0_ISSUER_BASE_URL` | Auth0 tenant URL |
+| `AUTH0_DOMAIN` | Auth0 tenant domain, such as `example.us.auth0.com` |
 | `AUTH0_CLIENT_ID` | Auth0 application client ID |
 | `AUTH0_CLIENT_SECRET` | Auth0 application client secret |
-| `AUTH0_BASE_URL` | Base URL used by Auth0 |
+| `APP_BASE_URL` | Application base URL used by Auth0 |
 | `AUTH0_SECRET` | Secret used for Auth0 session handling |
-| `NEXT_PUBLIC_CAPTCHA_SITE_KEY` | Public reCAPTCHA site key |
+| `NEXT_PUBLIC_CAPTCHA_SITE_KEY` | Site key for the browser reCAPTCHA integration |
 | `CAPTCHA_SECRET_KEY` | Server-side reCAPTCHA secret |
-| `OPENAI_API_KEY` | OpenAI API access for features that use it |
-| `NEXT_PUBLIC_GMAPS_TOKEN` | Google Maps integration |
+| `OPENAI_API_KEY` | Enables AI review moderation. Reviews that cannot be checked are flagged for manual review. User edits run moderation in every environment. |
 | `NEXT_PUBLIC_MAPBOX_TOKEN` | Mapbox integration |
 | `NEXT_PUBLIC_POSTHOG_HOST` | PostHog host |
 | `NEXT_PUBLIC_POSTHOG_KEY` | PostHog project key |
-| `REVIEW_PERIOD` | Review-related application configuration |
 
-Not every variable is required for every development task. Check the relevant implementation and `.env.example` before adding new configuration.
-
-Variables prefixed with `NEXT_PUBLIC_` may be exposed to the browser. Do not put secrets in them.
+Set `NEXT_PUBLIC_` variables before building because Next.js embeds their values in the build. Keep secrets in the runtime environment. See [Authentication](#authentication) for Auth0 claims and callback URLs.
 
 ## Database
 
@@ -213,45 +212,61 @@ Configure the connection with `DATABASE_URL`:
 DATABASE_URL="postgresql://username:password@localhost:5432/database"
 ```
 
-For a new development database:
+Create the database, then run this command from the repository root after installing dependencies. It passes the application's connection URL to Ley and applies pending TypeScript migrations in filename order. Ley records applied filenames in the `migrations` table.
 
-1. Create the PostgreSQL database.
-2. Configure `DATABASE_URL`.
-3. Apply the SQL files in `migrations/` in the appropriate order.
-4. Start the application and verify database connectivity.
+```bash
+bun --env-file=.env -e '
+const url = process.env.DATABASE_URL;
+if (!url) throw new Error("Set DATABASE_URL");
+const { default: postgres } = await import("postgres");
+const ley = require("ley");
+const driver = require("ley/lib/clients/postgres");
+const applied = await ley.up({
+  dir: "migrations",
+  driver: { ...driver, connect: () => postgres(url, { max: 1 }) },
+});
+console.log(applied.length ? applied.join("\n") : "No pending migrations");
+'
+```
 
-Database schema changes should be accompanied by the appropriate migration files. Review existing migration conventions before making schema changes.
+Migration `016-review-indexes.ts` requires a role that can create missing indexes on `public.review` and install `pg_trgm` if the extension is absent. The migration reuses equivalent valid indexes. It creates missing indexes inside the migration transaction, which can block review writes while the indexes are built.
 
-The application includes server-side database functionality, so a working PostgreSQL connection is required for features that access persisted application data.
+Migrations create the schema. A fresh database starts with empty tenant resources, reviews, and map location tables. Use development fixtures or an approved staging snapshot to exercise pages and features that need data. Add a numbered migration for schema changes.
 
 ## Available Commands
 
-Run project commands through Bun.
+Use Bun for development commands and Node.js 24 for the production build and server.
 
 | Command | Description |
 | --- | --- |
 | `bun run dev` | Start the development server |
-| `bun run build` | Build the production application |
-| `bun run start` | Start the production server |
-| `bun run start:debug` | Start the development server with the Node.js inspector |
+| `npm run build` | Build the production application |
+| `node .next/standalone/server.js` | Start the built standalone server after supplying its assets and locale files |
 | `bun run lint` | Run ESLint and automatically fix supported issues |
 | `bun run lint:merge` | Run ESLint without automatically fixing files |
-| `bun run format` | Format the configured TypeScript and TSX files |
+| `bun run format` | Format TypeScript and TSX files under `app/` and `src/`, plus `proxy.ts` |
 | `bun run tsc` | Run TypeScript type checking |
 | `bun run test` | Run Jest in watch mode |
-| `bun run test:merge` | Run Jest tests without watch mode |
+| `bun run test:merge` | Run Jest tests related to changed files without watch mode |
+| `bun run test:ci` | Run the full Jest suite once, serially |
 | `bun run knip` | Check for unused production files, exports, and dependencies |
 
-The production build also runs `next-sitemap` to generate sitemap output.
+Next.js serves `/sitemap.xml` from `app/sitemap.ts`. It reads public review data at request time and uses production URLs in both locales.
 
 ## Testing and Code Quality
 
 The project uses Jest and React Testing Library for unit and component tests.
 
-Run the test suite:
+Run tests related to changed files during local development:
 
 ```bash
 bun run test:merge
+```
+
+Run the full test suite once:
+
+```bash
+bun run test:ci
 ```
 
 For interactive test development:
@@ -292,7 +307,7 @@ The project uses `jest-axe` to help detect accessibility violations in component
 
 ### Git hooks
 
-Husky manages Git hooks, and `lint-staged` is configured to run ESLint on staged TSX files.
+The Husky pre-commit hook runs `check-tests.sh`, tests related to changed files, `lint-staged`, formatting, and Knip. Pull-request CI runs lint, the full Jest suite, TypeScript, and the production build.
 
 Dependency installation initializes Husky through the package's `prepare` script.
 
@@ -302,9 +317,9 @@ Dependency installation initializes Husky through the package's `prepare` script
 
 Authentication is implemented with Auth0 using `@auth0/nextjs-auth0`.
 
-Local development that requires authenticated functionality must have the relevant Auth0 application settings configured in `.env`.
+The Auth0 SDK handles `/auth/login`, `/auth/callback`, and the other `/auth/*` endpoints. The localized `/login` page redirects to `/auth/login`; successful login lands on the localized `/login/complete` page. That page redirects users with the `ADMIN` role to the admin area and other users to the homepage. Register `${APP_BASE_URL}/auth/callback` as an allowed callback URL in Auth0 and use the current environment's app URL for its allowed logout and web origin settings.
 
-Administrative functionality uses an `ADMIN` role claim. The Auth0 configuration must expose the appropriate role claim for the application to authorize administrative access.
+Configure an Auth0 Action to set `https://ratethelandlord.org/roles` to the string `ADMIN` for admins, and set `https://ratethelandlord.org/admin_id` to the moderator's string ID. Flagged-keyword and suspicious-landlord changes require the ID `rtl-001`. The app copies both claims into the session. Use the same claim namespace in each environment and start a new session after changing the claims.
 
 ### Application security
 
@@ -331,7 +346,7 @@ The application supports:
 - `en-CA` — English (Canada)
 - `fr-CA` — French (Canada)
 
-English Canadian (`en-CA`) is the default locale.
+Canadian English (`en-CA`) is the default locale and uses unprefixed URLs. Canadian French uses `/fr-CA`. The request language and `NEXT_LOCALE` cookie can redirect an unprefixed request to the French locale.
 
 Translation resources are maintained in `messages/`, and the application uses its existing next-intl integration.
 
@@ -347,29 +362,26 @@ The production image is built using a multi-stage Dockerfile. It installs depend
 
 ### Build and run with Docker
 
-Build the production image:
+Build a production-mode image for local testing with development behavior. Export the public integration values you need before building.
 
 ```bash
-docker build -t rate-the-landlord .
+docker build -t rate-the-landlord \
+  --build-arg NEXT_PUBLIC_ENVIRONMENT=development \
+  --build-arg NEXT_PUBLIC_CAPTCHA_SITE_KEY \
+  --build-arg NEXT_PUBLIC_MAPBOX_TOKEN \
+  --build-arg NEXT_PUBLIC_POSTHOG_HOST \
+  --build-arg NEXT_PUBLIC_POSTHOG_KEY .
 ```
 
-Run the image locally:
+Apply pending migrations separately. Then run the image with the required runtime values in `.env`. Use a database hostname the container can reach and set `APP_BASE_URL` to the browser-facing origin.
 
 ```bash
 docker run --rm -p 3000:3000 --env-file .env rate-the-landlord
 ```
 
-Alternatively, use the included Docker Compose configuration:
+The included Compose file provides an alternative way to run the application. Pass the same public build arguments to `docker compose build` before starting it with `docker compose up -d`.
 
-```bash
-docker compose up -d --build
-```
-
-The application should then be accessible at:
-
-http://localhost:3000
-
-Ensure all required environment variables are configured for the intended environment.
+The sample commands expose the app at `http://localhost:3000`.
 
 ### Production configuration
 
@@ -379,11 +391,11 @@ The Next.js configuration uses:
 output: 'standalone'
 ```
 
-The build also includes explicit handling for the Linux x64/glibc native `bcrypt` binary, which is needed by the production container.
+The Dockerfile includes the standalone output, static assets, public assets, locale message files, and the Linux x64/glibc `bcrypt` binary. Include these files when running the standalone server outside Docker.
 
-Public environment variables used by client-side functionality may need to be supplied at image build time. Follow the Dockerfile's build arguments when producing a deployment image.
+The production-mode Node.js server schedules the review purge at startup. Reviews due for deletion are purged daily at midnight in the server's time zone. `GET /api/cron` remains available for health checks.
 
-The project is deployed through its existing container-based deployment workflow. Changes to application code, dependencies, or build configuration should be validated against the production image before release.
+A push to `develop` publishes the `dev` image and dispatches the E2E monitoring workflow. A stable GitHub release runs the E2E release gate before publishing the production image. These workflows publish images. Apply database migrations and configure runtime credentials in the hosting environment separately.
 
 ## Contributing
 
@@ -406,7 +418,7 @@ The standard development workflow is:
 - Pull requests for ordinary development should target `develop`.
 - Follow the repository's release process for production changes.
 
-Keep changes consistent with the existing Pages Router architecture, localization conventions, TypeScript practices, and application patterns.
+Keep changes consistent with the router used by the affected route, the shared localization conventions, TypeScript practices, and application patterns.
 
 ## License
 

@@ -9,6 +9,7 @@
 		"tenant-list-3": "Frequency of Reviews: A sudden influx of positive reviews after a string of negative ones might be a red flag. Authentic reviews tend to come in at a steady pace over time.",
 		"tenant-list-4": "Consistency: Look for consistency in feedback across reviews. If several reviews mention similar pros or cons, they are likely reliable.",
 		"average": "{average} out of 5 stars",
+		"score": "{rating} / 5",
 		"total": "Based on {total} reviews",
 		"read-total": "Read {total} reviews",
 		"rental-experience": "Read {total} reviews and rental experiences for {location}",
@@ -23,6 +24,10 @@
 		"stability": "Rental Stability",
 		"overall": "Overall",
 		"view-other-landlords": "View other Landlords in",
-		"read-other-landlords": "Read {reviewcount} review(s)"
+		"read-other-landlords": "Read {reviewcount} review(s)",
+		"not-found": {
+			"title": "We can't seem to find this landlord",
+			"back-home": "Take me home"
+		}
 	}
 }
