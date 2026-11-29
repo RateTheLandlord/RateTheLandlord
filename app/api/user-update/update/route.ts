@@ -1,4 +1,5 @@
 import { userUpdateReview } from '@/lib/review/mutations/userUpdateReview'
+import { REVIEW_TEXT_LIMIT } from '@/lib/review/submission'
 import { handleCorsPreflight, withCors } from '@/util/routeHandlerCors'
 import { checkRouteRateLimit } from '@/util/routeHandlerRateLimit'
 import type { UserUpdatedReview } from '@/util/interfaces/Interfaces'
@@ -14,8 +15,8 @@ const isValidReview = (value: unknown): value is UserUpdatedReview => {
 		value.landlord.trim().length === 0 ||
 		value.landlord.length > 150 ||
 		typeof value.review !== 'string' ||
-		value.review.trim().length === 0 ||
-		value.review.length > 1000
+		value.review.trim().length > REVIEW_TEXT_LIMIT ||
+		value.review.includes('\0')
 	) {
 		return false
 	}

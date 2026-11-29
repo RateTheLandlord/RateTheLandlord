@@ -1,5 +1,9 @@
 import { auth0 } from '@/lib/auth0'
 import { updateReview } from '@/lib/review/mutations/adminUpdateReview'
+import {
+	Message,
+	type UserUpdateReviewResponse,
+} from '@/lib/review/types/Responses'
 import { handleCorsPreflight, withCors } from '@/util/routeHandlerCors'
 import { parseJsonObject } from '@/util/parseJsonObject'
 import { getAdminRouteAuth } from '@/util/routeHandlerAdmin'
@@ -65,13 +69,17 @@ export const POST = auth0.withApiAuthRequired(async (request: Request) => {
 			)
 		}
 
-		const updatedReview = await updateReview(
-			reviewId,
-			body as unknown as Review,
-		)
+		const saved = await updateReview(reviewId, body as unknown as Review)
+		const result: UserUpdateReviewResponse = {
+			success: saved,
+			message: saved ? Message.SUCCESS : Message.NOT_FOUND,
+		}
 		return withCors(
 			request,
-			NextResponse.json(updatedReview, { headers: authResponse.headers }),
+			NextResponse.json(result, {
+				status: saved ? 200 : 404,
+				headers: authResponse.headers,
+			}),
 		)
 	} catch (error) {
 		console.error('Failed to edit review:', error)

@@ -1,6 +1,6 @@
 import { filterReviewWithAI, IResult } from '../moderation/checkReviewWithAI'
 import sql from '@/lib/db'
-import { Review } from '@/util/interfaces/Interfaces'
+import type { ReviewSubmission } from '../submission'
 import { ReviewResponseStatus } from '../types/Responses'
 import { createUserCode } from '../userCodes'
 import { getExistingReviewsForLandlord } from '../landlords'
@@ -12,14 +12,14 @@ import { checkReviewsForSimilarity } from '../moderation/reviewSimilarity'
 import posthog from 'posthog-js'
 
 export async function submitReview(
-	inputReview: Review,
+	inputReview: ReviewSubmission,
 ): Promise<ReviewResponseStatus> {
-	const existingReviewsForLandlord: Review[] =
-		await getExistingReviewsForLandlord(inputReview)
-	const reviewSpamDetected: boolean = checkReviewsForSimilarity(
-		existingReviewsForLandlord,
-		inputReview.review,
-	)
+	const reviewSpamDetected =
+		inputReview.review.length > 0 &&
+		checkReviewsForSimilarity(
+			await getExistingReviewsForLandlord(inputReview),
+			inputReview.review,
+		)
 
 	const landlordSpamDetected: boolean = await checkForLandlordSpam(
 		inputReview.landlord,
@@ -51,52 +51,25 @@ export async function submitReview(
 }
 
 async function insertReview(
-	inputReview: Review,
+	inputReview: ReviewSubmission,
 	filterResult: IResult,
 ): Promise<ReviewResponseStatus> {
 	const { code, hashedCode } = await createUserCode()
 	try {
-		inputReview.landlord = inputReview.landlord
-			.substring(0, 150)
-			.toLocaleUpperCase()
-			.trim()
-		inputReview.country_code = inputReview.country_code
-			.toLocaleUpperCase()
-			.trim()
-		inputReview.city = inputReview.city
-			.substring(0, 150)
-			.toLocaleUpperCase()
-			.trim()
-		inputReview.state = inputReview.state.toLocaleUpperCase().trim()
-		inputReview.zip = inputReview.zip
-			.substring(0, 50)
-			.toLocaleUpperCase()
-			.replace(' ', '')
-			.trim()
-		inputReview.admin_approved = null
-		inputReview.flagged = filterResult.flagged
-		inputReview.flagged_reason = filterResult.flagged_reason
-		inputReview.review = inputReview.review.trim().substring(0, 1000)
-
 		const id = await sql<{ id: number }[]>`
-          INSERT INTO review
-          (landlord, country_code, city, state, zip, review, repair, health, stability, privacy, respect, flagged,
-          flagged_reason, admin_approved, admin_edited, rent, user_code)
-          VALUES
-          (${inputReview.landlord}, ${inputReview.country_code}, ${
-						inputReview.city
-					}, ${inputReview.state},
-          ${inputReview.zip}, ${inputReview.review}, ${inputReview.repair}, ${
-						inputReview.health
-					},
-          ${inputReview.stability}, ${inputReview.privacy}, ${
-						inputReview.respect
-					}, ${inputReview.flagged},
-          ${inputReview.flagged_reason}, ${inputReview.admin_approved}, ${
-						inputReview.admin_edited
-					}, ${inputReview.rent || null}, ${hashedCode})
-          RETURNING id;
-        `
+			INSERT INTO review (
+				landlord, country_code, city, state, zip, review, repair, health,
+				stability, privacy, respect, flagged, flagged_reason, admin_approved,
+				admin_edited, rent, user_code
+			) VALUES (
+				${inputReview.landlord}, ${inputReview.country_code}, ${inputReview.city},
+				${inputReview.state}, ${inputReview.zip}, ${inputReview.review},
+				${inputReview.repair}, ${inputReview.health}, ${inputReview.stability},
+				${inputReview.privacy}, ${inputReview.respect}, ${filterResult.flagged},
+				${filterResult.flagged_reason}, NULL, FALSE, ${inputReview.rent}, ${hashedCode}
+			)
+			RETURNING id;
+		`
 
 		posthog.capture('review_created_BE', {
 			ai_flagged: filterResult.flagged,

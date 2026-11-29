@@ -138,13 +138,15 @@ export async function getLandlords(): Promise<string[]> {
 }
 
 export async function getExistingReviewsForLandlord(
-	inputReview: Review,
-): Promise<Review[]> {
+	inputReview: Pick<Review, 'landlord' | 'zip'>,
+): Promise<Pick<Review, 'review'>[]> {
 	try {
-		return await sql<Review[]>`SELECT REVIEW
-        FROM review
-        WHERE landlord = ${inputReview.landlord.toLocaleUpperCase()}
-          AND ZIP = ${inputReview.zip.toLocaleUpperCase()};`
+		return await sql<Pick<Review, 'review'>[]>`
+			SELECT review
+			FROM review
+			WHERE landlord = ${inputReview.landlord} AND zip = ${inputReview.zip}
+				AND review IS NOT NULL
+		`
 	} catch {
 		throw new Error(FAILED_TO_RETRIEVE_REVIEWS)
 	}

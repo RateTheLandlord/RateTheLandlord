@@ -1,11 +1,11 @@
 import sql from '@/lib/db'
-import { Review } from '@/util/interfaces/Interfaces'
+import type { Review } from '@/util/interfaces/Interfaces'
 
 export async function updateReview(
 	id: number,
 	review: Review,
-): Promise<Review> {
-	await sql`UPDATE review
+): Promise<boolean> {
+	const { count } = await sql`UPDATE review
            SET landlord = ${review.landlord
 							.substring(0, 150)
 							.toLocaleUpperCase()},
@@ -38,5 +38,5 @@ export async function updateReview(
 			   restored_by = ${review.restored_by}
            WHERE id = ${id};`
 
-	return review
+	return count > 0
 }

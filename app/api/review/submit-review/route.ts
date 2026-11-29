@@ -1,8 +1,8 @@
 import { verifyToken } from '@/lib/captcha/verifyToken'
 import { submitReview } from '@/lib/review/mutations/createReview'
+import { parseReviewSubmission } from '@/lib/review/submission'
 import { parseJsonObject } from '@/util/parseJsonObject'
 import { checkRouteRateLimit } from '@/util/routeHandlerRateLimit'
-import type { Review } from '@/util/interfaces/Interfaces'
 
 const isProduction = process.env.NEXT_PUBLIC_ENVIRONMENT === 'production'
 const rateLimit = isProduction ? 2 : 1000
@@ -49,20 +49,20 @@ export async function POST(request: Request) {
 		!body ||
 		!('captchaToken' in body) ||
 		typeof body.captchaToken !== 'string' ||
-		!body.captchaToken.trim() ||
-		!('review' in body) ||
-		typeof body.review !== 'object' ||
-		body.review === null ||
-		Array.isArray(body.review)
+		!body.captchaToken.trim()
 	) {
 		return Response.json({ message: 'Invalid request body' }, { status: 400 })
+	}
+	const review = parseReviewSubmission(body.review)
+	if (!review) {
+		return Response.json({ message: 'Invalid review fields' }, { status: 400 })
 	}
 
 	try {
 		const captchaValid = await verifyToken(body.captchaToken)
 		if (!captchaValid) return Response.json('UNAUTHORIZED', { status: 401 })
 
-		const result = await submitReview(body.review as Review)
+		const result = await submitReview(review)
 		return Response.json(result)
 	} catch (error) {
 		console.error('Error submitting review:', error)

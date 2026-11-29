@@ -12,11 +12,15 @@ export async function userUpdateReview(
 	const authorization = await authorizeReviewCode(id, userCode)
 	if (!authorization.success) return authorization
 
-	const moderation = await filterReviewWithAI(review)
+	const reviewText = review.review.trim()
+	const moderation = await filterReviewWithAI({
+		landlord: review.landlord,
+		review: reviewText,
+	})
 	const updated = await sql`
 		UPDATE review
 		SET landlord = ${review.landlord.substring(0, 150).toLocaleUpperCase()},
-			review = ${review.review},
+			review = ${reviewText},
 			repair = ${review.repair},
 			health = ${review.health},
 			stability = ${review.stability},

@@ -1,4 +1,5 @@
 import LargeTextInput from '@/components/ui/LargeTextInput'
+import { REVIEW_TEXT_LIMIT } from '@/lib/review/submission'
 import { useAppDispatch, useAppSelector } from '@/redux/hooks'
 import { updateReview } from '@/redux/review/reviewSlice'
 import { useTranslations } from 'next-intl'
@@ -19,7 +20,7 @@ const WrittenReviewForm = () => {
 					limitText={t('review-form.limit', {
 						length: review.length,
 					})}
-					length={1000}
+					length={REVIEW_TEXT_LIMIT}
 					value={review}
 					backgroundColor='white'
 				/>
