@@ -15,7 +15,7 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 - Use Node.js 24 as declared in `.node-version` and Bun 1.4.5 as declared in `package.json`.
 - Install dependencies with `bun install --frozen-lockfile`.
 - Keep the Dockerfile and CI workflow on the same Node.js and Bun versions.
-- Start from `.env.example`; never commit populated environment files or secrets. Local development requires PostgreSQL. Production also requires complete Auth0 configuration and the CAPTCHA secret.
+- Start from `.env.example` and keep populated environment files and secrets out of Git. Local development requires PostgreSQL. Production-mode servers, including staging containers, also require complete Auth0 configuration and the CAPTCHA secret.
 
 ### Project structure
 

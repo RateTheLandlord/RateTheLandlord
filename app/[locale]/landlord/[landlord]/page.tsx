@@ -45,7 +45,9 @@ export async function generateMetadata({
 }
 
 export default async function LandlordReviewsPage({ params }: PageProps) {
-	const { landlord } = await params
+	const { landlord: segment } = await params
+	// Next encodes page segment values and supplies decoded values to metadata.
+	const landlord = decodeURIComponent(segment)
 	const data = await getValidLandlordData(landlord)
 	const serializableData = JSON.parse(JSON.stringify(data)) as ILandlordReviews
 

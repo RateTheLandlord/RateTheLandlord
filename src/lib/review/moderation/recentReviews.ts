@@ -2,17 +2,17 @@ import type { RecentReviews } from '@/util/interfaces/Interfaces'
 import sql from '@/lib/db'
 
 export async function checkForLandlordSpam(landlord: string): Promise<boolean> {
-	const recentReviews: { landlord: string }[] = await sql`
+	const recentReviews = await sql<{ landlord: string | null }[]>`
 		SELECT landlord
 		FROM recent_review
 		ORDER BY created_at DESC
 		LIMIT 25;
 	`
 
-	const occurrences = recentReviews.filter(
-		(review) =>
-			review.landlord.toLocaleUpperCase() === landlord.toLocaleLowerCase(),
-	).length
+	const normalizedLandlord = landlord.trim().toLocaleUpperCase()
+	const matchesLandlord = (review: { landlord: string | null }) =>
+		review.landlord?.trim().toLocaleUpperCase() === normalizedLandlord
+	const occurrences = recentReviews.filter(matchesLandlord).length
 
 	if (occurrences >= 5) {
 		return true
@@ -20,17 +20,7 @@ export async function checkForLandlordSpam(landlord: string): Promise<boolean> {
 
 	const recentEntries = recentReviews.slice(0, 2)
 
-	if (
-		recentEntries.length === 2 &&
-		recentEntries.every(
-			(review) =>
-				review.landlord.toLocaleUpperCase() === landlord.toLocaleUpperCase(),
-		)
-	) {
-		return true
-	}
-
-	return false
+	return recentEntries.length === 2 && recentEntries.every(matchesLandlord)
 }
 
 export async function getRecentReviews(): Promise<Array<RecentReviews>> {

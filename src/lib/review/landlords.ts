@@ -11,8 +11,6 @@ import { FAILED_TO_RETRIEVE_REVIEWS } from '../auth/constants'
 export async function getLandlordReviews(
 	landlord: string,
 ): Promise<ILandlordReviews> {
-	landlord = decodeURIComponent(landlord)
-
 	const normalizedLandlord = landlord.toLocaleUpperCase()
 
 	const reviews = await sql<UserReview[]>`
@@ -71,10 +69,7 @@ export async function getOtherLandlords(
 	const [topLocation] = await sql<
 		{ city: string; state: string; country_code: string }[]
 	>`
-		SELECT
-		city,
-		COUNT(*) as count,
-		MAX(date_added)
+		SELECT city, state, country_code
 		FROM review 
 		WHERE landlord = ${landlord.toLocaleUpperCase()}
 			AND ${publicReviewCondition}
@@ -98,7 +93,7 @@ export async function getOtherLandlords(
 			AND state = ${topLocation.state}
 			AND country_code = ${topLocation.country_code}
 			AND ${publicReviewCondition}
-		AND landlord != ${landlord.toLocaleUpperCase()}
+			AND landlord != ${landlord.toLocaleUpperCase()}
 		GROUP BY landlord
 		ORDER BY RANDOM()
 		LIMIT 10;

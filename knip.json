@@ -1,6 +1,6 @@
 {
 	"ignore": ["migrations/*", "*.config.*", "setupTests.ts", "test-utils.tsx"],
-	"ignoreDependencies": ["sharp", "husky", "jose"],
+	"ignoreDependencies": ["sharp", "husky", "jose", "@tailwindcss/postcss"],
 	"ignoreBinaries": ["eslint"],
 	"rules": {
 		"devDependencies": "off"

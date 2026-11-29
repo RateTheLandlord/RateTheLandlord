@@ -1,14 +1,15 @@
 # Application architecture
 
-RateTheLandlord is a single full-stack Next.js application using the App Router. Pages and API route entry points live under `app/`; application and domain code lives under `src/`.
+Rate The Landlord is a single full-stack Next.js application using the App Router. Pages and API route entry points live under `app/`. Application and domain code lives under `src/`.
 
 ## Top-level boundaries
 
 - `app/`: Next.js App Router layouts and page entry points. Localized pages live under `app/[locale]/` and share its locale-aware layout and providers.
-- `proxy.ts`: Request entry point that combines Auth0 middleware with next-intl locale routing.
+- `proxy.ts` combines the Auth0 SDK request handler with next-intl locale routing. Auth0 handles `/auth/*` and the localized pages and API routes read the session server-side.
+- `instrumentation.ts` validates runtime configuration at startup and logs errors captured by Next.js as JSON. It also starts the daily review purge on the production-mode Node.js server.
 - `src/`: Application source code. Runtime application modules belong here rather than in new root-level source directories.
 - `migrations/`: Ordered database schema/data migrations. Keep these at the root so database tooling and operational workflows can find them consistently.
-- `messages/`: Translation resources consumed by the existing internationalization setup.
+- `messages/` contains the locale dictionaries that the localized layout reads from disk. Standalone deployments need these files under the server's working directory.
 - `public/`: Static assets served directly by Next.js.
 - `docs/`: Project and architecture documentation.
 
@@ -24,7 +25,7 @@ Keep component tests beside the component they exercise.
 
 ### `src/lib/`
 
-Application and domain logic that is not itself a React component. Existing domain groupings (for example `review/`, `tenant-resource/`, `landlord-tools/`, and `suspicious-landlords/`) should remain cohesive.
+Application and domain logic lives in folders such as `review/`, `tenantResource/`, `landlordTools/`, and `suspiciousLandlords/`. Review mutations and moderation live in `review/mutations/` and `review/moderation/`. Public review queries share the visibility predicate and, where they return complete reviews, the column list in `review/publicReviewSql.ts`.
 
 Database access and other server-only code must only be imported from server-side entry points. Do not import database modules, secrets, or Node-only dependencies into browser components.
 
@@ -44,6 +45,10 @@ Types that are genuinely shared across unrelated parts of the application. Prefe
 
 Global styles and shared styling entry points. Component-specific styling should remain close to the component where practical.
 
+### `src/i18n/`
+
+The next-intl routing configuration and localized navigation wrappers. The router uses unprefixed English URLs and a `/fr-CA` prefix for French.
+
 ## Import conventions
 
 - Use the `@/` alias for application source imports (for example, `@/components/reviews/ReviewComponent` or `@/lib/db`).
@@ -54,12 +59,11 @@ Global styles and shared styling entry points. Component-specific styling should
 
 ## Router conventions
 
-All current pages and API routes use the App Router. Localized public pages belong under `app/[locale]/`, and API endpoints belong under `app/api/`. Keep route modules focused on composing UI or handling HTTP concerns; reusable logic belongs under `src/`.
+All current pages and API routes use the App Router. Localized public pages belong under `app/[locale]/`, and API endpoints belong under `app/api/`. Keep route modules focused on composing UI or handling HTTP concerns. Put reusable logic under `src/`. Routes that need a database read can call the corresponding server-side service directly.
 
 ## Scope of the source layout
 
 Application source remains under `src/`, while framework route entry points remain under `app/`. Preserve public URLs and locale behavior when adding or changing routes.
-
 
 ## Naming conventions
 

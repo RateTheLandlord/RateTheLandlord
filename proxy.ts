@@ -8,6 +8,10 @@ const intlMiddleware = createMiddleware(routing)
 export async function proxy(request: NextRequest) {
 	const authResponse = await auth0.middleware(request)
 	const pathname = request.nextUrl.pathname
+	const isPublicAsset =
+		/^\/[^/]+\.[^/]+$/.test(pathname) ||
+		pathname.startsWith('/components/fonts/') ||
+		pathname.startsWith('/poster/')
 
 	if (
 		pathname === '/auth' ||
@@ -18,7 +22,8 @@ export async function proxy(request: NextRequest) {
 		pathname.startsWith('/_vercel/') ||
 		pathname === '/trpc' ||
 		pathname.startsWith('/trpc/') ||
-		pathname.includes('.')
+		pathname.startsWith('/_next/') ||
+		isPublicAsset
 	) {
 		return authResponse
 	}

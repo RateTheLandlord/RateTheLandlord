@@ -30,6 +30,13 @@ describe('LandlordInfo', () => {
 		expect(landlordName).toBeInTheDocument()
 		// expect(reviewCount).toBeInTheDocument()
 	})
+	it('renders a landlord name containing a literal percent sign', () => {
+		render(<LandlordInfo name='100% Rent Co.' data={data} />)
+
+		expect(
+			screen.getByRole('heading', { name: '100% Rent Co.' }),
+		).toBeInTheDocument()
+	})
 	it('Should not have a11y violation', async () => {
 		const { container } = render(<LandlordInfo name={name} data={data} />)
 		const result = await axe(container)
