@@ -7,6 +7,7 @@ import Button from '@/components/ui/Button'
 import { useAppDispatch } from '@/redux/hooks'
 import { updateStateAndCountry } from '@/redux/query/querySlice'
 import { useTranslations } from 'next-intl'
+import posthog from 'posthog-js'
 
 interface IProps {
 	countryFilter: Options | null
@@ -26,6 +27,11 @@ const Hero = ({ countryFilter, stateFilter }: IProps) => {
 
 	const handleSubmit = () => {
 		if (selectedCountry && selectedState) {
+			posthog.capture('reviews_location_selected', {
+				country: selectedCountry.value,
+				state: selectedState.value,
+				source: countryFilter && stateFilter ? 'change' : 'initial',
+			})
 			dispatch(
 				updateStateAndCountry({
 					country: selectedCountry,

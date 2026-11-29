@@ -156,7 +156,7 @@ const CityPage = ({ city, state, country, data }: IProps) => {
 							</div>
 						</TabPanel>
 						<TabPanel>
-							<AnalyticsComponent queryParams={queryParams} />
+							<AnalyticsComponent queryParams={queryParams} source='city' />
 						</TabPanel>
 					</TabPanels>
 				</TabGroup>

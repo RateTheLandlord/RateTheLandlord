@@ -25,6 +25,13 @@ jest.mock('@/util/hooks/useLandlordSuggestions', () => ({
 	useLandlordSuggestions: jest.fn(),
 }))
 
+const capture = jest.fn()
+jest.mock('posthog-js', () => ({
+	capture: (...args: unknown[]) => {
+		capture(...args)
+	},
+}))
+
 describe('Search', () => {
 	const mockPush = jest.fn()
 	const mockDispatch = jest.fn()
@@ -76,6 +83,32 @@ describe('Search', () => {
 		const input = screen.getByPlaceholderText('filters.search-placeholder')
 		fireEvent.change(input, { target: { value: 'test' } })
 		expect(screen.getByText('filters.not-found')).toBeInTheDocument()
+	})
+
+	it('records a completed empty search and the create-review click without the search term', () => {
+		const emptySuggestions: unknown[] = []
+		;(useLandlordSuggestions as jest.Mock).mockImplementation(
+			(query: string) => ({
+				isSearching: false,
+				landlordSuggestions: emptySuggestions,
+				hasCompletedSearch: query.length > 0,
+			}),
+		)
+		render(<Search />)
+		fireEvent.change(
+			screen.getByPlaceholderText('filters.search-placeholder'),
+			{
+				target: { value: 'no matching landlord' },
+			},
+		)
+		expect(capture).toHaveBeenCalledWith('landlord_search_completed', {
+			result_count: 0,
+		})
+		fireEvent.click(screen.getByText('filters.not-found'))
+		expect(capture).toHaveBeenCalledWith(
+			'landlord_search_create_review_clicked',
+		)
+		expect(mockPush).toHaveBeenCalledWith('/create-review')
 	})
 
 	it('Should not have a11y violation', async () => {

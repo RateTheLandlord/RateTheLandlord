@@ -12,7 +12,8 @@ import {
 } from '@headlessui/react'
 import { useTranslations } from 'next-intl'
 import { useRouter } from '@/i18n/navigation'
-import { Fragment, useState } from 'react'
+import posthog from 'posthog-js'
+import { Fragment, useEffect, useRef, useState } from 'react'
 
 const Search = () => {
 	const t = useTranslations('filters')
@@ -20,11 +21,25 @@ const Search = () => {
 	const router = useRouter()
 	const [search, setSearch] = useState('')
 
-	const { isSearching, landlordSuggestions: suggestions } =
-		useLandlordSuggestions(search)
+	const {
+		isSearching,
+		landlordSuggestions: suggestions,
+		hasCompletedSearch,
+	} = useLandlordSuggestions(search)
+	const lastTrackedResults = useRef<typeof suggestions | null>(null)
+
+	useEffect(() => {
+		if (hasCompletedSearch && lastTrackedResults.current !== suggestions) {
+			lastTrackedResults.current = suggestions
+			posthog.capture('landlord_search_completed', {
+				result_count: suggestions.length,
+			})
+		}
+	}, [hasCompletedSearch, suggestions])
 
 	const submitCombo = (e: string | null) => {
 		if (e) {
+			posthog.capture('landlord_search_result_selected')
 			dispatch(updateSearch(e))
 			router.push(`/landlord/${encodeURIComponent(e)}`)
 		}
@@ -61,7 +76,10 @@ const Search = () => {
 										</div>
 									) : (
 										<button
-											onClick={() => router.push('/create-review')}
+											onClick={() => {
+												posthog.capture('landlord_search_create_review_clicked')
+												router.push('/create-review')
+											}}
 											className='hover:bg-primary relative cursor-pointer px-4 py-2 text-left text-gray-700 select-none'
 										>
 											{t('not-found')}

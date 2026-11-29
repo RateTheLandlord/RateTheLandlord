@@ -40,6 +40,12 @@ export async function POST(request: Request) {
 		)
 	}
 
-	const reviews = await reportReview(body.id, body.flagged_reason)
-	return withCors(request, Response.json(reviews))
+	const reviewId = await reportReview(body.id, body.flagged_reason)
+	if (reviewId === null) {
+		return withCors(
+			request,
+			Response.json({ error: 'REVIEW_NOT_FOUND' }, { status: 404 }),
+		)
+	}
+	return withCors(request, Response.json(reviewId))
 }

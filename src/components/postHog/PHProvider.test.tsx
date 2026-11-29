@@ -40,6 +40,7 @@ describe('PHProvider', () => {
 			process.env.NEXT_PUBLIC_POSTHOG_KEY,
 			{
 				api_host: process.env.NEXT_PUBLIC_POSTHOG_HOST,
+				capture_pageview: 'history_change',
 				person_profiles: 'always',
 				persistence: 'localStorage+cookie',
 			},
@@ -59,6 +60,7 @@ describe('PHProvider', () => {
 			process.env.NEXT_PUBLIC_POSTHOG_KEY,
 			{
 				api_host: process.env.NEXT_PUBLIC_POSTHOG_HOST,
+				capture_pageview: 'history_change',
 				person_profiles: 'always',
 				persistence: 'memory',
 			},

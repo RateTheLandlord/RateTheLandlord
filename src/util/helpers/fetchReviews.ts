@@ -25,6 +25,7 @@ export async function fetchReviews(queryParams?: QueryParams) {
 		return {
 			reviews: [],
 			total: 0,
+			requestFailed: true,
 		}
 	}
 }

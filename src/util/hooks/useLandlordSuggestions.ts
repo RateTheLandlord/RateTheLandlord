@@ -1,41 +1,54 @@
 import { useEffect, useState } from 'react'
 import { useDebounce } from './useDebounce'
-import { LandlordSuggestion } from '@/lib/review/landlords'
+import type { LandlordSuggestion } from '@/lib/review/landlords'
+
+const emptySuggestions: LandlordSuggestion[] = []
 
 export const useLandlordSuggestions = (landlord: string) => {
-	const [landlordSuggestions, setLandlordSuggestions] = useState<
-		LandlordSuggestion[]
-	>([])
-	const [isSearching, setIsSearching] = useState(false)
-
-	const debouncedSearchString = useDebounce(landlord, 500)
+	const query = landlord.trim()
+	const debouncedQuery = useDebounce(query, 500)
+	const [result, setResult] = useState<{
+		query: string
+		suggestions: LandlordSuggestion[] | null
+	} | null>(null)
 
 	useEffect(() => {
-		if (landlord) {
-			setIsSearching(true)
-			const fetchData = () => {
-				fetch('/api/review/get-landlord-suggestions', {
+		if (!debouncedQuery) return
+
+		const controller = new AbortController()
+		const fetchSuggestions = async () => {
+			try {
+				const response = await fetch('/api/review/get-landlord-suggestions', {
 					method: 'POST',
 					headers: {
 						'Content-Type': 'application/json',
 					},
-					body: JSON.stringify({ input: debouncedSearchString }),
+					body: JSON.stringify({ input: debouncedQuery }),
+					signal: controller.signal,
 				})
-					.then((res) => {
-						if (!res.ok) {
-							throw new Error()
-						}
-						return res.json()
-					})
-					.then((data: LandlordSuggestion[]) => {
-						setLandlordSuggestions(data)
-					})
-					.catch((err) => console.log(err))
-					.finally(() => setIsSearching(false))
-			}
-			void fetchData()
-		}
-	}, [debouncedSearchString])
+				if (!response.ok) throw new Error('Landlord suggestions request failed')
 
-	return { isSearching, landlordSuggestions }
+				const suggestions = (await response.json()) as LandlordSuggestion[]
+				if (!controller.signal.aborted) {
+					setResult({ query: debouncedQuery, suggestions })
+				}
+			} catch {
+				if (!controller.signal.aborted) {
+					console.error('Unable to load landlord suggestions')
+					setResult({ query: debouncedQuery, suggestions: null })
+				}
+			}
+		}
+		void fetchSuggestions()
+
+		return () => controller.abort()
+	}, [debouncedQuery])
+
+	const currentResult =
+		query === debouncedQuery && result?.query === query ? result : null
+	return {
+		isSearching: Boolean(query && !currentResult),
+		landlordSuggestions: currentResult?.suggestions ?? emptySuggestions,
+		hasCompletedSearch: currentResult?.suggestions != null,
+	}
 }

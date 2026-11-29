@@ -3,11 +3,11 @@ import {
 	AnalyticsChartResponse,
 	AnalyticsResponse,
 } from '@/lib/analytics/types'
-import { fetchWithBody } from '@/util/helpers/fetcher'
+import { FetchResponseError, fetchWithBody } from '@/util/helpers/fetcher'
 import { AnalyticsResponseInterface } from '@/util/interfaces/Interfaces'
 import { useTranslations } from 'next-intl'
 import posthog from 'posthog-js'
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import {
 	Label,
 	Line,
@@ -35,11 +35,15 @@ interface QueryParams {
 
 interface AnalyticProps {
 	queryParams: QueryParams
+	source?: 'reviews' | 'city'
 }
 
 type SelectedMetric = 'rating' | 'median'
 
-const AnalyticsComponent = ({ queryParams }: AnalyticProps) => {
+const AnalyticsComponent = ({
+	queryParams,
+	source = 'reviews',
+}: AnalyticProps) => {
 	const t = useTranslations('analytics')
 
 	const [selectedMetric, setSelectedMetric] = useState<SelectedMetric>('rating')
@@ -53,6 +57,9 @@ const AnalyticsComponent = ({ queryParams }: AnalyticProps) => {
 		AnalyticsChartResponse,
 		Error
 	>(['/api/review/review-analytics-chart', { queryParams }], fetchWithBody)
+	const queryKey = JSON.stringify(queryParams)
+	const lastView = useRef<string | null>(null)
+	const trackedOutcome = useRef({ queryKey, loaded: false, failed: false })
 
 	const isMedianSelected = selectedMetric === 'median'
 
@@ -85,26 +92,49 @@ const AnalyticsComponent = ({ queryParams }: AnalyticProps) => {
 
 		posthog.capture('reviews_analytics_metric_selected', {
 			metric: selected,
+			source,
 		})
 
 		setSelectedMetric(selected)
 	}
 	useEffect(() => {
-		if (error || chartDataError) {
+		if (lastView.current === source) return
+		lastView.current = source
+		posthog.capture('reviews_analytics_viewed', { source, tab: 'analytics' })
+	}, [source])
+
+	useEffect(() => {
+		if (trackedOutcome.current.queryKey !== queryKey) {
+			trackedOutcome.current = { queryKey, loaded: false, failed: false }
+		}
+		const tracked = trackedOutcome.current
+		if ((error || chartDataError) && !tracked.failed) {
+			tracked.failed = true
 			posthog.capture('reviews_analytics_load_error', {
+				source,
 				main_request_failed: Boolean(error),
 				chart_request_failed: Boolean(chartDataError),
+				main_status_code:
+					error instanceof FetchResponseError ? error.status : undefined,
+				chart_status_code:
+					chartDataError instanceof FetchResponseError
+						? chartDataError.status
+						: undefined,
 			})
 		}
-	}, [error, chartDataError])
-	useEffect(() => {
-		if (data && chartData) {
+		if (!error && !chartDataError && data && chartData && !tracked.loaded) {
+			tracked.loaded = true
 			posthog.capture('reviews_analytics_loaded', {
-				has_rating_data: (chartData.avgRatingChartData?.length ?? 0) > 0,
-				has_rent_data: (chartData.medianChartData?.length ?? 0) > 0,
+				source,
+				has_rating_data:
+					chartData.avgRatingChartData?.some(({ metric }) => metric != null) ??
+					false,
+				has_rent_data:
+					chartData.medianChartData?.some(({ metric }) => metric != null) ??
+					false,
 			})
 		}
-	}, [data, chartData])
+	}, [error, chartDataError, data, chartData, queryKey, source])
 
 	const CustomTooltip = ({ active, payload, label }: TooltipContentProps) => {
 		const value = Number(payload?.[0]?.value)

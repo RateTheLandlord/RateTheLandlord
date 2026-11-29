@@ -87,6 +87,7 @@ const MapComponent = ({ countryFilter, stateFilter, affiliate }: MapProps) => {
 				setZipCodes(options.zips)
 			} catch (error) {
 				if (requestId === zipRequestRef.current) {
+					posthog.capture('reviews_map_load_error', { stage: 'zip_options' })
 					console.error('Error fetching ZIP codes:', error)
 				}
 			}
@@ -135,6 +136,9 @@ const MapComponent = ({ countryFilter, stateFilter, affiliate }: MapProps) => {
 				setLocations(data)
 			} catch (error) {
 				if (requestId === locationRequestRef.current) {
+					posthog.capture('reviews_map_load_error', {
+						stage: 'marker_locations',
+					})
 					console.error('Error fetching locations:', error)
 				}
 			}
