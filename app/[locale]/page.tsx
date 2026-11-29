@@ -58,9 +58,11 @@ export default async function HomePage({
 			<JsonLd data={structuredData} />
 			<main className='flex w-full flex-col justify-center'>
 				<AdsComponent slot={AD_UNITS.HOMEPAGE} />
-				<div className='bg-background mx-2 mt-4 rounded-3xl pb-4'>
-					<Hero />
-					<Search />
+				<div className='mt-4 px-4'>
+					<div className='bg-background mx-auto w-full max-w-7xl rounded-3xl pb-4'>
+						<Hero />
+						<Search />
+					</div>
 				</div>
 				<IconSection />
 			</main>
