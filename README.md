@@ -128,8 +128,8 @@ Docker is optional for local development but useful for validating the productio
 ### 1. Clone the repository
 
 ```bash
-git clone https://github.com/RateTheLandlord/rtl-frontend.git
-cd rtl-frontend
+git clone https://github.com/RateTheLandlord/RateTheLandlord.git
+cd RateTheLandlord
 ```
 
 ### 2. Use the development branch

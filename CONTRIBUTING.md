@@ -45,7 +45,7 @@ behavior privately to the project maintainers.
 ## I Have a Question
 
 Before you ask a question, it is best to search for existing
-[Issues](https://github.com/RateTheLandlord/rtl-frontend/issues) that might
+[Issues](https://github.com/RateTheLandlord/RateTheLandlord/issues) that might
 help you. In case you have found a suitable issue and still need clarification,
 you can write your question in this issue. It is also advisable to search the
 internet for answers first.
@@ -54,7 +54,7 @@ If you then still feel the need to ask a question and need clarification, we
 recommend the following:
 
 - Open an
-  [Issue](https://github.com/RateTheLandlord/rtl-frontend/issues/new).
+  [Issue](https://github.com/RateTheLandlord/RateTheLandlord/issues/new).
 - Provide as much context as you can about what you're running into.
 - Provide relevant tool and platform versions (for example, Bun, Node.js, and
   your operating system).
@@ -102,7 +102,7 @@ steps in advance to help us fix any potential bug as fast as possible.
 - To see if other users have experienced (and potentially already solved) the
   same issue you are having, check if there is not already a bug report existing
   for your bug or error in the
-  [bug tracker](https://github.com/RateTheLandlord/rtl-frontend/issues?q=is%3Aissue+label%3Abug).
+  [bug tracker](https://github.com/RateTheLandlord/RateTheLandlord/issues?q=is%3Aissue+label%3Abug).
 - Also make sure to search the internet (including Stack Overflow) to see if
   users outside of the GitHub community have discussed the issue.
 - Collect information about the bug:
@@ -129,7 +129,7 @@ We use GitHub issues to track bugs and errors. If you run into an issue with the
 project:
 
 - Open an
-  [Issue](https://github.com/RateTheLandlord/rtl-frontend/issues/new). (Since
+  [Issue](https://github.com/RateTheLandlord/RateTheLandlord/issues/new). (Since
   we can't be sure at this point whether it is a bug or not, we ask you not to
   talk about a bug yet and not to label the issue.)
 - Explain the behavior you would expect and the actual behavior.
@@ -156,7 +156,7 @@ the community to understand your suggestion and find related suggestions.
 #### Before Submitting an Enhancement
 
 - Make sure that you are using the latest version.
-- Perform a [search](https://github.com/RateTheLandlord/rtl-frontend/issues)
+- Perform a [search](https://github.com/RateTheLandlord/RateTheLandlord/issues)
   to see if the enhancement has already been suggested. If it has, add a comment
   to the existing issue instead of opening a new one.
 - Find out whether your idea fits with the scope and aims of the project. It's
@@ -169,7 +169,7 @@ the community to understand your suggestion and find related suggestions.
 #### How Do I Submit a Good Enhancement Suggestion?
 
 Enhancement suggestions are tracked as
-[GitHub issues](https://github.com/RateTheLandlord/rtl-frontend/issues).
+[GitHub issues](https://github.com/RateTheLandlord/RateTheLandlord/issues).
 
 - Use a **clear and descriptive title** for the issue to identify the
   suggestion.
