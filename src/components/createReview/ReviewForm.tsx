@@ -126,6 +126,7 @@ function ReviewForm(): JSX.Element {
 
 	const handleSubmit = () => {
 		if (landlord.trim().length < 1) {
+			posthog.capture('create_review_validation_failed', { field: 'landlord' })
 			setLandlordValidationError(true)
 			setLandlordValidationText(t('alerts.landlord-validation'))
 			return
@@ -137,6 +138,7 @@ function ReviewForm(): JSX.Element {
 		}
 
 		if (city.trim().length < 1) {
+			posthog.capture('create_review_validation_failed', { field: 'city' })
 			setCityValidationError(true)
 			setCityValidationErrorText(t('alerts.city-validation'))
 			return
@@ -146,6 +148,7 @@ function ReviewForm(): JSX.Element {
 			!postcodeValidator(postal, country) &&
 			!(postal.length === 0 && isIreland)
 		) {
+			posthog.capture('create_review_validation_failed', { field: 'postal' })
 			setPostalError(true)
 			return
 		}
@@ -163,21 +166,17 @@ function ReviewForm(): JSX.Element {
 	}
 
 	const submitReview = async () => {
+		const location = { landlord, country, state: province, city }
+		let stage: 'recaptcha' | 'submission' = 'recaptcha'
+		let statusCode: number | undefined
+		let data: ReviewResponseStatus
+
 		try {
 			const token = await executeRecaptcha('review_form')
 
-			if (!token) {
-				posthog.capture('create_review_submission_failed', {
-					stage: 'recaptcha',
-					landlord,
-					country,
-					state: province,
-					city,
-				})
-				toast.error('ERROR: Please try again')
-				return
-			}
+			if (!token) throw new Error('reCAPTCHA token missing')
 
+			stage = 'submission'
 			const result = await fetch('/api/review/submit-review', {
 				method: 'POST',
 				headers: {
@@ -203,25 +202,31 @@ function ReviewForm(): JSX.Element {
 			})
 
 			if (!result.ok) {
+				statusCode = result.status
 				throw new Error('Review submission request failed')
 			}
 
-			const data: ReviewResponseStatus =
-				(await result.json()) as ReviewResponseStatus
-
-			if (!data.success) {
-				handleSpamDetected('DBDetection')
-				return
-			}
-
-			posthog.capture('create_review_submission_succeeded', {
-				landlord,
-				country,
-				state: province,
-				city,
+			data = (await result.json()) as ReviewResponseStatus
+		} catch {
+			posthog.capture('create_review_submission_failed', {
+				...location,
+				stage,
+				status_code: statusCode,
 			})
+			toast.error('ERROR: Please try again')
+			return
+		} finally {
+			setLoading(false)
+		}
 
-			openModal('copyUserCode', { code: data.user_code })
+		if (!data.success) {
+			handleSpamDetected('DBDetection')
+			return
+		}
+
+		posthog.capture('create_review_submission_succeeded', location)
+		openModal('copyUserCode', { code: data.user_code })
+		try {
 			setUserKeyStorage(data.user_code, data.review_id)
 
 			const storageItem = localStorage.getItem('rtl')
@@ -232,19 +237,8 @@ function ReviewForm(): JSX.Element {
 			} else {
 				localStorage.setItem('rtl', reviewedLandlord)
 			}
-		} catch (error) {
-			posthog.capture('create_review_submission_failed', {
-				stage: 'submission',
-				error,
-				landlord,
-				country,
-				state: province,
-				city,
-			})
-
-			toast.error('ERROR: Please try again')
-		} finally {
-			setLoading(false)
+		} catch {
+			console.error('Unable to save review details in this browser')
 		}
 	}
 	useEffect(() => {

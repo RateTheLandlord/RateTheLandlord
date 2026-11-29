@@ -1,5 +1,6 @@
 import { useTranslations } from 'next-intl'
 import posthog from 'posthog-js'
+import { useEffect, useRef } from 'react'
 import Button from '../ui/Button'
 import ModalShell from './ModalShell'
 
@@ -15,10 +16,13 @@ function SpamReviewModal({
 	onClose,
 }: SpamReviewModalProps) {
 	const t = useTranslations('createreview')
+	const viewed = useRef(false)
 
-	posthog.capture('spam_modal_viewed', {
-		landlord,
-	})
+	useEffect(() => {
+		if (viewed.current) return
+		viewed.current = true
+		posthog.capture('spam_modal_viewed', { landlord, method: detectionMethod })
+	}, [detectionMethod, landlord])
 
 	return (
 		<ModalShell title={t(`${detectionMethod}.title`)} onClose={onClose}>

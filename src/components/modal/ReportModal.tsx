@@ -2,6 +2,7 @@ import { UserReview } from '@/util/interfaces/Interfaces'
 import { Description, DialogTitle } from '@headlessui/react'
 import { useTranslations } from 'next-intl'
 import { useReCaptcha } from 'next-recaptcha-v3'
+import posthog from 'posthog-js'
 import { useState } from 'react'
 import ModalShell from './ModalShell'
 import Button from '../ui/Button'
@@ -55,49 +56,53 @@ function ReportModal({
 	const [selectedReason, setSelectedReason] = useState<IReportReason>(
 		reportReasons[0],
 	)
+	const [isSubmitting, setIsSubmitting] = useState(false)
 
 	const { executeRecaptcha } = useReCaptcha()
 
 	const handleSubmit = async () => {
-		if (selectedReview) {
+		if (!selectedReview || isSubmitting) return
+
+		const category = selectedReason.key
+		let stage: 'recaptcha' | 'submission' = 'recaptcha'
+		let statusCode: number | undefined
+
+		setIsSubmitting(true)
+		posthog.capture('review_report_submission_attempted', { category })
+		try {
 			const token = await executeRecaptcha('report_modal')
+			if (!token) throw new Error('reCAPTCHA token missing')
 
-			if (token) {
-				console.log('Sending flag request')
-
-				fetch(`/api/review/flag-review`, {
-					method: 'POST',
-					headers: {
-						'Content-Type': 'application/json',
-					},
-					body: JSON.stringify({
-						id: selectedReview.id,
-						captchaToken: token,
-						flagged_reason: reason,
-					}),
-				})
-					.then((result: Response) => {
-						if (!result.ok) {
-							throw new Error(`Flag request failed: ${result.status}`)
-						}
-
-						return result.json()
-					})
-					.then(() => {
-						toast.success(t('report.success'))
-						onClose()
-					})
-					.catch((error) => {
-						console.error(error)
-						toast.error(t('report.error'))
-						onClose()
-					})
-			} else {
-				console.error('reCAPTCHA did not return a token')
-				toast.error(t('report.error'))
-				onClose()
+			stage = 'submission'
+			const response = await fetch('/api/review/flag-review', {
+				method: 'POST',
+				headers: { 'Content-Type': 'application/json' },
+				body: JSON.stringify({
+					id: selectedReview.id,
+					captchaToken: token,
+					flagged_reason: reason,
+				}),
+			})
+			if (!response.ok) {
+				statusCode = response.status
+				throw new Error('Review report request failed')
 			}
+		} catch {
+			posthog.capture('review_report_submission_failed', {
+				category,
+				stage,
+				status_code: statusCode,
+			})
+			toast.error(t('report.error'))
+			onClose()
+			return
+		} finally {
+			setIsSubmitting(false)
 		}
+
+		posthog.capture('review_report_submitted', { category })
+		toast.success(t('report.success'))
+		onClose()
 	}
 	return (
 		<ModalShell title={t('report.report')} onClose={onClose}>
@@ -169,10 +174,8 @@ function ReportModal({
 				</ButtonLight>
 				<Button
 					testid='report-submit-button'
-					onClick={() => {
-						handleSubmit().catch(() => console.error('Failed To Submit Report'))
-					}}
-					disabled={reason.length >= 255}
+					onClick={() => void handleSubmit()}
+					disabled={isSubmitting || reason.length >= 255}
 					label={t('report.submit')}
 				>
 					{t('report.submit')}

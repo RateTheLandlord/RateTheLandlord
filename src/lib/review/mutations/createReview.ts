@@ -9,7 +9,7 @@ import {
 	updateRecentReviews,
 } from '../moderation/recentReviews'
 import { checkReviewsForSimilarity } from '../moderation/reviewSimilarity'
-import posthog from 'posthog-js'
+import { captureServerEvent } from '@/lib/analytics/captureServerEvent'
 
 export async function submitReview(
 	inputReview: ReviewSubmission,
@@ -27,7 +27,10 @@ export async function submitReview(
 
 	// Don't post the review to the DB if we detect spam
 	if (reviewSpamDetected || landlordSpamDetected) {
-		posthog.capture('review_spam_detectect_BE')
+		captureServerEvent('review_spam_blocked', {
+			similar_review_detected: reviewSpamDetected,
+			landlord_spam_detected: landlordSpamDetected,
+		})
 		return {
 			message:
 				'This landlord is currently under spam protection please try again later',
@@ -71,7 +74,7 @@ async function insertReview(
 			RETURNING id;
 		`
 
-		posthog.capture('review_created_BE', {
+		captureServerEvent('review_saved', {
 			ai_flagged: filterResult.flagged,
 		})
 

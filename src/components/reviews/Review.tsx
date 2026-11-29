@@ -78,6 +78,19 @@ const buildQueryParams = (
 	limit: '25',
 })
 
+function trackReviewSearchResults(
+	search: string,
+	resultCount: number | undefined,
+) {
+	if (!search.trim()) return
+
+	if (resultCount === undefined) {
+		posthog.capture('reviews_search_results_failed')
+	} else {
+		posthog.capture('reviews_search_completed', { result_count: resultCount })
+	}
+}
+
 const Review = ({ view, affiliate, setLocationOpen }: ReviewProps) => {
 	const t = useTranslations('reviews')
 	const screenWidth = useScreenWidth()
@@ -153,19 +166,13 @@ const Review = ({ view, affiliate, setLocationOpen }: ReviewProps) => {
 				tab: 'map',
 			})
 		}
-
-		if (selectedIndex === 2) {
-			posthog.capture('reviews_analytics_viewed', {
-				source: 'reviews',
-				tab: 'analytics',
-			})
-		}
 	}, [selectedIndex])
 
 	const { reviews, isLoading: isLoadingHook } = useInfiniteScroll<IReview>({
 		fetchData: fetchReviews,
 		queryParams,
 		offset: 150,
+		onFirstPage: trackReviewSearchResults,
 	})
 
 	const handleApplyFilters = (source: FilterSource) => {

@@ -14,10 +14,11 @@ interface QueryParamsInfinite {
 interface UseInfiniteScrollProps<T> {
 	fetchData: (
 		queryParams: QueryParams,
-	) => Promise<{ reviews: T[]; total: number }>
+	) => Promise<{ reviews: T[]; total: number; requestFailed?: boolean }>
 	queryParams: QueryParamsInfinite
 	initialPage?: number
 	offset?: number
+	onFirstPage?: (search: string, resultCount: number | undefined) => void
 }
 
 const useInfiniteScroll = <T>({
@@ -25,6 +26,7 @@ const useInfiniteScroll = <T>({
 	queryParams,
 	initialPage = 1,
 	offset = 100,
+	onFirstPage,
 }: UseInfiniteScrollProps<T>) => {
 	const [reviews, setReviews] = useState<T[]>([])
 	const [isLoading, setIsLoading] = useState(false)
@@ -63,6 +65,12 @@ const useInfiniteScroll = <T>({
 
 				// Ignore results belonging to an outdated filter combination.
 				if (requestId !== requestIdRef.current) return
+				if (page === Math.max(1, initialPage)) {
+					onFirstPage?.(
+						params.search,
+						response.requestFailed ? undefined : response.total,
+					)
+				}
 
 				setReviews((previousReviews) => [
 					...previousReviews,
@@ -89,7 +97,7 @@ const useInfiniteScroll = <T>({
 				}
 			}
 		},
-		[fetchData],
+		[fetchData, initialPage, onFirstPage],
 	)
 
 	// Reset pagination and fetch the first page when filters change.
