@@ -134,7 +134,7 @@ const ReviewComponent = ({
 									onClick={() => handleUserDelete(review)}
 									testid={`review-delete-${review.id}`}
 									type='button'
-									label={t('user-edit.remove')}
+									label={t('user-delete.remove')}
 								>
 									{t('user-delete.remove')}
 								</ButtonLight>
