@@ -1,5 +1,5 @@
 # Dependencies
-FROM node:24-slim AS deps
+FROM node:25-slim AS deps
 
 WORKDIR /app
 
@@ -10,7 +10,7 @@ RUN bun install --frozen-lockfile
 
 
 # Build
-FROM node:24-slim AS builder
+FROM node:25-slim AS builder
 
 WORKDIR /app
 
@@ -45,7 +45,7 @@ RUN mkdir -p .next/standalone/node_modules/bcrypt/prebuilds/linux-x64 \
 
 
 # Production
-FROM node:24-slim AS runner
+FROM node:25-slim AS runner
 
 WORKDIR /app
 
