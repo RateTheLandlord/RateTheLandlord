@@ -1,4 +1,4 @@
-import { Adsense } from '@ctrl/react-adsense'
+import Adsense from './ClientAdsense'
 
 const isProd = process.env.NEXT_PUBLIC_ENVIRONMENT === 'production'
 
