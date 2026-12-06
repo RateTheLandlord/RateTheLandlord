@@ -6,17 +6,13 @@ import React from 'react'
 import { render, screen } from '@/test-utils'
 import '@testing-library/jest-dom'
 import { axe, toHaveNoViolations } from 'jest-axe'
-import { SuspiciousLandlord } from '@/util/interfaces/Interfaces'
 import LandlordBanner from './LandlordBanner'
 expect.extend(toHaveNoViolations)
 
 describe('LandlordBanner', () => {
-	const landlord: SuspiciousLandlord = {
-		landlord: 'Test Landlord',
-		message: 'This is a suspicious landlord message',
-	}
+	const message = 'This is a suspicious landlord message'
 	it('renders the landlord message', () => {
-		render(<LandlordBanner landlord={landlord} />)
+		render(<LandlordBanner message={message} />)
 
 		const messageElement = screen.getByText(
 			'This is a suspicious landlord message',
@@ -24,7 +20,7 @@ describe('LandlordBanner', () => {
 		expect(messageElement).toBeInTheDocument()
 	})
 	it('Should not have a11y violation', async () => {
-		const { container } = render(<LandlordBanner landlord={landlord} />)
+		const { container } = render(<LandlordBanner message={message} />)
 		const result = await axe(container)
 		expect(result).toHaveNoViolations()
 	})

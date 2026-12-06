@@ -15,6 +15,10 @@
 		},
 		"moderation": {
 			"moderation": "Politique de modération",
+			"ai-screening": "Nous utilisons OpenAI pour examiner le nom du propriétaire et le texte de votre avis afin de repérer d’éventuels manquements à notre politique de modération. Notre équipe de modération examine les avis signalés avant leur publication.",
+			"ai-disclosure": "Lorsque vous soumettez ou modifiez un avis, nous transmettons le nom du propriétaire et le texte de votre avis à OpenAI afin de repérer d’éventuels manquements à notre politique de modération. Le texte transmis comprend les renseignements que vous choisissez d’y inclure. Les avis signalés sont examinés par notre équipe de modération avant leur publication.",
+			"anonymity-reminder": "Si vous souhaitez rester anonyme, évitez d’inclure des renseignements qui pourraient vous identifier.",
+			"privacy-policy-link": "Consultez notre politique de confidentialité.",
 			"info-1": "Les locataires visitent Rate The Landlord pour trouver des informations sur les propriétaires potentiels à partir des avis de leurs précédents locataires. Nous modérerons soigneusement les avis soumis afin de garantir leur pertinence, leur adéquation et le respect de la vie privée des deux parties.",
 			"info-2": "Nous nous réservons le droit de supprimer ou de censurer les avis contenant un langage inapproprié, des menaces personnelles, des discours de haine, du contenu discriminatoire ou obscène.",
 			"info-3": "Nous appliquons une politique de tolérance zéro concernant les allégations de comportements criminels, de conduite abusive ou de diagnostics médicaux/psychologiques, surtout lorsqu'ils ne sont pas liés à la gestion immobilière. Cela inclut, sans s'y limiter, les accusations de vol, d'agression, de harcèlement ou de maladie mentale.",

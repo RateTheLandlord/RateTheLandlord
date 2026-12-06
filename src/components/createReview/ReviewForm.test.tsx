@@ -62,6 +62,8 @@ afterAll(() => {
 
 describe('create-review/ReviewForm component should submit multi-step create-review ReviewForm', () => {
 	it('should render ReviewForm component and insert data as a user would. Then, it should submit review.', async () => {
+		localStorage.setItem('rtl', 'JOHN DOE')
+		localStorage.setItem('rtl:reviewed:CA:JOHN DOE', '1')
 		//Render ReviewForm
 		render(<ReviewForm />)
 
@@ -179,6 +181,16 @@ describe('create-review/ReviewForm component should submit multi-step create-rev
 		const submitReviewButton = screen.getByText(
 			'createreview.review-form.submit',
 		)
+		const privacyLink = screen.getByRole('link', {
+			name: 'about.moderation.privacy-policy-link',
+		})
+		expect(privacyLink).toHaveAttribute('href', '/privacy-policy')
+		expect(privacyLink.parentElement).toHaveTextContent(
+			'about.moderation.ai-screening',
+		)
+		expect(privacyLink.compareDocumentPosition(submitReviewButton)).toBe(
+			Node.DOCUMENT_POSITION_FOLLOWING,
+		)
 		expect(submitReviewButton).toBeInTheDocument()
 		expect(submitReviewButton).toBeEnabled()
 
@@ -190,6 +202,8 @@ describe('create-review/ReviewForm component should submit multi-step create-rev
 				headers: { 'Content-Type': 'application/json' },
 			}),
 		)
+		expect(localStorage.getItem('rtl:reviewed:US:JOHN DOE')).toBe('1')
+		expect(localStorage.getItem('rtl:1')).toBe('mock-user-code')
 	})
 	it('Should not have a11y violation', async () => {
 		const { container } = render(<ReviewForm />)

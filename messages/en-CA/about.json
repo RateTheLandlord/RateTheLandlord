@@ -15,6 +15,10 @@
 		},
 		"moderation": {
 			"moderation": "Moderation Policy",
+			"ai-screening": "We use OpenAI to screen the landlord name and review text you submit for possible violations of our moderation policy. A moderator reviews flagged submissions before they appear.",
+			"ai-disclosure": "When you submit or edit a review, we send the landlord name and your written review to OpenAI to screen for possible violations of our moderation policy. This includes any details you choose to include in the review text. Flagged submissions are held for a human moderator before publication.",
+			"anonymity-reminder": "If you want to stay anonymous, leave out details that could identify you.",
+			"privacy-policy-link": "Read our privacy policy.",
 			"info-1": "Tenants visit Rate The Landlord to find information about prospective landlords based on reviews from their previous tenants. We will carefully moderate the submitted reviews to ensure they are relevant, appropriate, and respect the privacy of both parties.",
 			"info-2": "We reserve the right to remove or redact reviews that contain inappropriate language, personal threats, hate speech, discriminatory or lewd content.",
 			"info-3": "We have a zero-tolerance policy for allegations of criminal behavior, abusive conduct, or medical/psychological diagnoses, especially when unrelated to property management. This includes but is not limited to accusations of theft, assault, harassment, or mental illness.",

@@ -1,5 +1,6 @@
 'use client'
 
+import { ReviewModerationNotice } from '@/components/reviews/ReviewModerationNotice'
 import { REVIEW_TEXT_LIMIT } from '@/lib/review/submission'
 import { ReviewResponseStatus } from '@/lib/review/types/Responses'
 import { useAppDispatch, useAppSelector } from '@/redux/hooks'
@@ -63,8 +64,11 @@ function ReviewForm(): JSX.Element {
 	const [cityValidationErrorText, setCityValidationErrorText] = useState('')
 
 	const { executeRecaptcha } = useReCaptcha()
+	const reviewedLandlordKey = `rtl:reviewed:${country}:${landlord.trim().toLocaleUpperCase()}`
 
-	const handleSpamDetected = (detectionMethod: string) => {
+	const handleSpamDetected = (
+		detectionMethod: 'DBDetection' | 'localStorageDetection',
+	) => {
 		posthog.capture('spam_review_detected', {
 			method: detectionMethod,
 			landlord,
@@ -87,30 +91,10 @@ function ReviewForm(): JSX.Element {
 		}
 	}
 
-	// Check for already reviewed landlord from browser
-	const [localReviewedLandlords, setLocalReviewedLandlords] = useState<
-		string[] | null
-	>(null)
-
-	useEffect(() => {
-		const prevLandlords = localStorage.getItem('rtl')
-		if (prevLandlords) {
-			const landlordArr = prevLandlords.split(',')
-			setLocalReviewedLandlords(landlordArr)
-		}
-	}, [])
-
 	const setUserKeyStorage = (userKey: string, id: number) => {
 		if (id && userKey) {
 			localStorage.setItem(`rtl:${id}`, userKey)
 		}
-	}
-
-	const checkLandlord = (str: string) => {
-		if (localReviewedLandlords) {
-			return localReviewedLandlords.indexOf(str.trim()) > -1
-		}
-		return false
 	}
 
 	useEffect(() => {
@@ -132,7 +116,13 @@ function ReviewForm(): JSX.Element {
 			return
 		}
 
-		if (checkLandlord(landlord.toLocaleUpperCase().trim())) {
+		let previouslyReviewed = false
+		try {
+			previouslyReviewed = localStorage.getItem(reviewedLandlordKey) === '1'
+		} catch {
+			// The server still checks submissions when browser storage is unavailable.
+		}
+		if (previouslyReviewed) {
 			handleSpamDetected('localStorageDetection')
 			return
 		}
@@ -228,15 +218,7 @@ function ReviewForm(): JSX.Element {
 		openModal('copyUserCode', { code: data.user_code })
 		try {
 			setUserKeyStorage(data.user_code, data.review_id)
-
-			const storageItem = localStorage.getItem('rtl')
-			const reviewedLandlord = landlord.toLocaleUpperCase().trim()
-
-			if (storageItem) {
-				localStorage.setItem('rtl', `${storageItem},${reviewedLandlord}`)
-			} else {
-				localStorage.setItem('rtl', reviewedLandlord)
-			}
+			localStorage.setItem(reviewedLandlordKey, '1')
 		} catch {
 			console.error('Unable to save review details in this browser')
 		}
@@ -307,6 +289,7 @@ function ReviewForm(): JSX.Element {
 
 			<div className='border-b-primary w-full overflow-hidden border-b-2 p-4 py-2'>
 				<div className='w-full py-5'>
+					<ReviewModerationNotice />
 					<div
 						className='flex justify-center gap-5 pt-3 sm:gap-3'
 						data-testid='create-review-form-submit-button-1'

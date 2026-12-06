@@ -138,13 +138,15 @@ export async function getLandlords(): Promise<string[]> {
 }
 
 export async function getExistingReviewsForLandlord(
-	inputReview: Pick<Review, 'landlord' | 'zip'>,
+	inputReview: Pick<Review, 'landlord' | 'country_code' | 'zip'>,
 ): Promise<Pick<Review, 'review'>[]> {
 	try {
 		return await sql<Pick<Review, 'review'>[]>`
 			SELECT review
 			FROM review
-			WHERE landlord = ${inputReview.landlord} AND zip = ${inputReview.zip}
+			WHERE landlord = ${inputReview.landlord}
+				AND country_code = ${inputReview.country_code}
+				AND zip = ${inputReview.zip}
 				AND review IS NOT NULL
 		`
 	} catch {
