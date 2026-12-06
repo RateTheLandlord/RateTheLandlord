@@ -89,7 +89,13 @@
 		"button": "I have copied my code",
 		"copy": "Copy my unique review code",
 		"copied": "Copied!",
-		"incorrect": "Incorrect Code"
+		"incorrect": "That review code is incorrect.",
+		"required": "Enter your review code.",
+		"unavailable": "A code is unavailable for this review.",
+		"review-unavailable": "This review is unavailable.",
+		"verification-failed": "We couldn’t verify this attempt. Please try again.",
+		"try-later": "Too many attempts. Please wait a minute and try again.",
+		"request-failed": "We couldn’t complete your request. Please try again."
 	},
 	"user-edit": {
 		"edit": "Edit Review",

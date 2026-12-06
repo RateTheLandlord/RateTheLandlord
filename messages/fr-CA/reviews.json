@@ -90,7 +90,13 @@
 		"button": "J'ai copié mon code",
 		"copy": "Copiez mon code d'évaluation unique",
 		"copied": "Copié!",
-		"incorrect": "Code incorrect"
+		"incorrect": "Ce code d’avis est incorrect.",
+		"required": "Entrez votre code d’avis.",
+		"unavailable": "Aucun code n’est disponible pour cet avis.",
+		"review-unavailable": "Cet avis est indisponible.",
+		"verification-failed": "Nous n’avons pas pu vérifier cette tentative. Veuillez réessayer.",
+		"try-later": "Trop de tentatives. Attendez une minute, puis réessayez.",
+		"request-failed": "Nous n’avons pas pu traiter votre demande. Veuillez réessayer."
 	},
 	"user-edit": {
 		"edit": "Modifier l'avis",

@@ -1,5 +1,9 @@
 import { isRateLimited } from '@/util/rateLimitStore'
 
+export function checkReviewCodeRateLimit(request: Request): Response | null {
+	return checkRouteRateLimit(request, 20, 60_000, 'review-code')
+}
+
 export function checkRouteRateLimit(
 	request: Request,
 	limit = 20,

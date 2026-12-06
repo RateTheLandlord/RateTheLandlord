@@ -2,6 +2,7 @@ import { UserReview } from '@/util/interfaces/Interfaces'
 
 export enum Message {
 	RATE_LIMIT = 'rate_limit',
+	VERIFICATION_FAILED = 'verification_failed',
 	SUCCESS = 'success',
 	INCORRECT = 'incorrect',
 	NO_CODE = 'no_code',

@@ -2,9 +2,17 @@ const VERIFY_URL = 'https://www.google.com/recaptcha/api/siteverify'
 
 interface CaptchaResponse {
 	success: boolean
+	action?: string
+	score?: number
+	'error-codes'?: string[]
 }
 
-export async function verifyToken(token: string): Promise<boolean> {
+type CaptchaRequirements = { action: string; minimumScore: number }
+
+export async function verifyToken(
+	token: string,
+	requirements?: CaptchaRequirements,
+): Promise<boolean> {
 	const secret = process.env.CAPTCHA_SECRET_KEY
 
 	if (!secret || typeof token !== 'string' || token.trim().length === 0) {
@@ -31,7 +39,16 @@ export async function verifyToken(token: string): Promise<boolean> {
 		}
 
 		const result = (await response.json()) as CaptchaResponse
-		return result.success === true
+		if (result.success !== true) return false
+		if (!requirements) return true
+
+		return (
+			!result['error-codes']?.length &&
+			result.action === requirements.action &&
+			typeof result.score === 'number' &&
+			result.score >= requirements.minimumScore &&
+			result.score <= 1
+		)
 	} catch {
 		return false
 	}

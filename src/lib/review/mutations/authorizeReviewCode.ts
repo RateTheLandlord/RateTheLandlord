@@ -1,4 +1,6 @@
+import { verifyToken } from '@/lib/captcha/verifyToken'
 import sql from '@/lib/db'
+import { REVIEW_CODE_RETRY_ACTION } from '../reviewCodeRecovery'
 import { Message } from '../types/Responses'
 import { checkUserCode } from '../userCodes'
 
@@ -13,9 +15,34 @@ type ReviewCodeRow = {
 	within_attempt_window: boolean
 }
 
-export function authorizeReviewCode(
+export async function authorizeReviewCode(
 	id: number,
 	userCode: string,
+	captchaToken?: string,
+): Promise<ReviewCodeCheck> {
+	const result = await checkReviewCode(id, userCode, false)
+	if (
+		result.success ||
+		result.message !== Message.RATE_LIMIT ||
+		!captchaToken
+	) {
+		return result
+	}
+
+	// Verify outside the database transaction so the provider cannot hold the row lock.
+	const verified = await verifyToken(captchaToken, {
+		action: REVIEW_CODE_RETRY_ACTION,
+		minimumScore: 0.5,
+	})
+	if (!verified) return { success: false, message: Message.VERIFICATION_FAILED }
+
+	return checkReviewCode(id, userCode, true)
+}
+
+function checkReviewCode(
+	id: number,
+	userCode: string,
+	verifiedRetry: boolean,
 ): Promise<ReviewCodeCheck> {
 	// Serialize attempts for the same review across edit and delete requests.
 	return sql.begin<ReviewCodeCheck>(async (tx) => {
@@ -38,7 +65,7 @@ export function authorizeReviewCode(
 			? Number(review.number_user_attempts ?? 0)
 			: 0
 
-		if (attempts >= MAX_ATTEMPTS) {
+		if (attempts >= MAX_ATTEMPTS && !verifiedRetry) {
 			return { success: false, message: Message.RATE_LIMIT }
 		}
 
@@ -46,12 +73,14 @@ export function authorizeReviewCode(
 			return { success: true, codeHash: review.user_code }
 		}
 
-		await tx`
-			UPDATE review
-			SET number_user_attempts = ${attempts + 1},
-				last_user_attempt = clock_timestamp()::timestamp
-			WHERE id = ${id}
-		`
+		if (attempts < MAX_ATTEMPTS) {
+			await tx`
+				UPDATE review
+				SET number_user_attempts = ${attempts + 1},
+					last_user_attempt = clock_timestamp()::timestamp
+				WHERE id = ${id}
+			`
+		}
 		return { success: false, message: Message.INCORRECT }
 	})
 }

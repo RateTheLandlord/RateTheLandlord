@@ -1,19 +1,17 @@
 import { userDeleteReview } from '@/lib/review/mutations/userDeleteReview'
 import { handleCorsPreflight, withCors } from '@/util/routeHandlerCors'
-import { checkRouteRateLimit } from '@/util/routeHandlerRateLimit'
+import { checkReviewCodeRateLimit } from '@/util/routeHandlerRateLimit'
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
 	typeof value === 'object' && value !== null && !Array.isArray(value)
 
 export function OPTIONS(request: Request) {
-	const limited = checkRouteRateLimit(request)
-	if (limited) return limited
 	return handleCorsPreflight(request)!
 }
 
 export async function POST(request: Request) {
-	const limited = checkRouteRateLimit(request)
-	if (limited) return limited
+	const limited = checkReviewCodeRateLimit(request)
+	if (limited) return withCors(request, limited)
 
 	try {
 		const body: unknown = await request.json()
@@ -24,14 +22,16 @@ export async function POST(request: Request) {
 			)
 		}
 
-		const { id, user_code } = body
+		const { id, user_code, captchaToken } = body
 		if (
 			typeof id !== 'number' ||
 			!Number.isSafeInteger(id) ||
 			id <= 0 ||
 			typeof user_code !== 'string' ||
 			user_code.trim().length === 0 ||
-			user_code.length > 256
+			user_code.length > 256 ||
+			(captchaToken !== undefined &&
+				(typeof captchaToken !== 'string' || !captchaToken.trim()))
 		) {
 			return withCors(
 				request,
@@ -39,7 +39,7 @@ export async function POST(request: Request) {
 			)
 		}
 
-		const result = await userDeleteReview(id, user_code)
+		const result = await userDeleteReview(id, user_code, captchaToken)
 		return withCors(request, Response.json(result))
 	} catch (error) {
 		console.error('Failed to delete user review:', error)

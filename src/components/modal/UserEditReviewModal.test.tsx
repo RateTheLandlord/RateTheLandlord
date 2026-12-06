@@ -1,5 +1,6 @@
 /** @jest-environment jsdom */
-import { render, screen } from '@testing-library/react'
+import { render, screen, waitFor } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import { axe } from 'jest-axe'
 import { NextIntlClientProvider } from 'next-intl'
 import englishAbout from '@/messages/en-CA/about.json'
@@ -7,7 +8,22 @@ import englishReviews from '@/messages/en-CA/reviews.json'
 import frenchAbout from '@/messages/fr-CA/about.json'
 import frenchReviews from '@/messages/fr-CA/reviews.json'
 import type { UserReview } from '@/util/interfaces/Interfaces'
+import {
+	Message,
+	type UserUpdateReviewResponse,
+} from '@/lib/review/types/Responses'
 import UserEditReviewModal from './UserEditReviewModal'
+
+const mockExecuteRecaptcha = jest.fn().mockResolvedValue('verification-token')
+jest.mock('next-recaptcha-v3', () => ({
+	useReCaptcha: () => ({ executeRecaptcha: mockExecuteRecaptcha }),
+}))
+
+const originalFetch = globalThis.fetch
+
+afterEach(() => {
+	globalThis.fetch = originalFetch
+})
 
 const review: UserReview = {
 	id: 1,
@@ -53,3 +69,53 @@ it.each([
 		expect(await axe(document.body)).toHaveNoViolations()
 	},
 )
+
+it('keeps the edit open after failed verification and accepts a verified retry', async () => {
+	const response = (body: UserUpdateReviewResponse) =>
+		({
+			ok: true,
+			json: () => Promise.resolve(body),
+		}) as Response
+	const success = response({ success: true, message: Message.SUCCESS })
+	const retry = response({ success: false, message: Message.RATE_LIMIT })
+	const fetcher = jest
+		.fn<ReturnType<typeof fetch>, Parameters<typeof fetch>>()
+		.mockResolvedValue(success)
+		.mockResolvedValueOnce(retry)
+		.mockResolvedValueOnce(
+			response({ success: false, message: Message.VERIFICATION_FAILED }),
+		)
+		.mockResolvedValueOnce(retry)
+	globalThis.fetch = fetcher
+	const onClose = jest.fn()
+	const user = userEvent.setup()
+	render(
+		<NextIntlClientProvider
+			locale='en-CA'
+			messages={{ ...englishAbout, ...englishReviews }}
+		>
+			<UserEditReviewModal selectedReview={review} onClose={onClose} />
+		</NextIntlClientProvider>,
+	)
+
+	const code = screen.getByLabelText(englishReviews['user-edit']['user-code'])
+	await user.type(code, 'original-code')
+	const save = screen.getByText(englishReviews['user-edit'].submit)
+	await user.click(save)
+	expect(await screen.findByRole('alert')).toHaveTextContent(
+		englishReviews['user-code']['verification-failed'],
+	)
+	expect(onClose).not.toHaveBeenCalled()
+	expect(code).toHaveValue('original-code')
+
+	await user.click(save)
+	await waitFor(() => expect(onClose).toHaveBeenCalledTimes(1))
+	expect(mockExecuteRecaptcha).toHaveBeenCalledWith('review_code_retry')
+	expect(fetcher).toHaveBeenNthCalledWith(4, '/api/user-update/update', {
+		method: 'POST',
+		headers: { 'Content-Type': 'application/json' },
+		body: expect.stringContaining(
+			'"captchaToken":"verification-token"',
+		) as unknown,
+	})
+})
