@@ -6,15 +6,15 @@ import { socialLinks } from '@/components/layout/Links'
 import Github from '@/components/svg/social/Github'
 
 export default function AppRouterFooter() {
-	const t = useTranslations('layout')
+	const t = useTranslations('layout.footer')
 	const year = new Date().getFullYear()
 
 	return (
 		<footer className='font-inclusive bg-white' data-testid='footer-1'>
 			<div className='mx-auto max-w-7xl px-4 py-12 sm:px-6 md:flex md:items-center md:justify-between lg:px-8'>
-				<div className='flex justify-center space-x-6 md:order-2'>
-					<Link href='/terms-and-conditions'>Terms and Conditions</Link>
-					<Link href='/privacy-policy'>Privacy Policy</Link>
+				<div className='flex flex-wrap items-center justify-center gap-x-6 gap-y-3 md:order-2'>
+					<Link href='/terms-and-conditions'>{t('terms')}</Link>
+					<Link href='/privacy-policy'>{t('privacy')}</Link>
 					<div className='flex flex-wrap gap-2'>
 						{socialLinks.map((item) => (
 							<a
@@ -37,7 +37,7 @@ export default function AppRouterFooter() {
 				</div>
 				<div className='mt-8 md:order-1 md:mt-0'>
 					<p className='text-center text-base text-gray-400'>
-						&copy; {year} {t('footer.copy')}
+						&copy; {year} {t('copy')}
 					</p>
 				</div>
 			</div>

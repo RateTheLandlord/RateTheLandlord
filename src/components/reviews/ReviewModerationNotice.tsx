@@ -19,8 +19,3 @@ export function ReviewModerationNotice() {
 		</p>
 	)
 }
-
-export function ReviewModerationDisclosure() {
-	const t = useTranslations('about.moderation')
-	return <p>{t('ai-disclosure')}</p>
-}
