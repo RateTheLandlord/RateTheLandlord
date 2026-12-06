@@ -335,7 +335,7 @@ Never commit secrets or expose server-only credentials to client-side code.
 
 ### CAPTCHA
 
-Google reCAPTCHA protects review submission.
+Google reCAPTCHA protects review submission. Self-service edits and removals also use it for an extra verification step after failed review-code attempts reach the retry limit.
 
 Configure the public site key and server-side secret to test the relevant functionality locally. Ensure the CAPTCHA provider permits the hostname used by your development environment.
 

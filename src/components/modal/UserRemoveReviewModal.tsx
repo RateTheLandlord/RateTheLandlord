@@ -1,4 +1,4 @@
-import { UserUpdateReviewResponse } from '@/lib/review/types/Responses'
+import { Message } from '@/lib/review/types/Responses'
 import { UserReview } from '@/util/interfaces/Interfaces'
 import { useTranslations } from 'next-intl'
 import posthog from 'posthog-js'
@@ -7,6 +7,7 @@ import { toast } from 'react-toastify'
 import Button from '../ui/Button'
 import ButtonLight from '../ui/ButtonLight'
 import ModalShell from './ModalShell'
+import { useReviewCodeRequest } from './useReviewCodeRequest'
 
 const UserRemoveReviewModal = ({
 	onClose,
@@ -18,8 +19,8 @@ const UserRemoveReviewModal = ({
 	const t = useTranslations()
 	const landlord = selectedReview?.landlord || ''
 	const review = selectedReview?.review || ''
-	const [codeError, setCodeError] = useState('')
 	const [userCode, setUserCode] = useState('')
+	const { submit, submitting, codeError } = useReviewCodeRequest()
 
 	const checkLocalStorageUserKey = () => {
 		const key = localStorage.getItem(`rtl:${selectedReview.id}`)
@@ -30,60 +31,34 @@ const UserRemoveReviewModal = ({
 		checkLocalStorageUserKey()
 	}, [])
 
-	const onSubmitRemoveReview = () => {
-		const apiUrl = '/api/user-update/delete'
-		const body = { id: selectedReview?.id, user_code: userCode }
-		if (selectedReview) {
-			fetch(apiUrl, {
-				method: 'POST',
-				headers: {
-					'Content-Type': 'application/json',
-				},
-				body: JSON.stringify(body),
-			})
-				.then((result) => {
-					if (!result.ok) {
-						onClose()
-						throw new Error()
-					} else {
-						return result.json()
-					}
+	const onSubmitRemoveReview = async () => {
+		const result = await submit('delete', {
+			id: selectedReview.id,
+			user_code: userCode,
+		})
+		if (!result?.success) {
+			if (result?.message === Message.INCORRECT) {
+				setUserCode('')
+				posthog.capture('user_code.incorrect_code_entry', {
+					landlord: selectedReview.landlord,
+					message: result.message,
 				})
-				.then((data: UserUpdateReviewResponse) => {
-					if (data.success) {
-						fetch(
-							`/api/force-revalidate?path=${encodeURIComponent(
-								selectedReview.landlord,
-							)}`,
-						)
-							.then((response) => {
-								if (!response.ok) {
-									throw new Error('Failed to revalidate')
-								}
-							})
-							.catch((err) => {
-								console.log(err)
-							})
-						toast.success('Success!')
-						onClose()
-						posthog.capture('user_code.review_deleted', {
-							landlord: selectedReview.landlord,
-						})
-					} else {
-						setUserCode('')
-						setCodeError(`${t('user-code.incorrect')}`)
-						posthog.capture('user_code.incorrect_code_entry', {
-							landlord: selectedReview.landlord,
-							message: data.message,
-						})
-					}
-				})
-				.catch((err) => {
-					console.log(err)
-					toast.error(`${t('alerts.error')}`)
-					onClose()
-				})
+			}
+			return
 		}
+
+		void fetch(
+			`/api/force-revalidate?path=${encodeURIComponent(selectedReview.landlord)}`,
+		)
+			.then((response) => {
+				if (!response.ok) throw new Error('Failed to revalidate')
+			})
+			.catch((error) => console.error(error))
+		toast.success('Success!')
+		posthog.capture('user_code.review_deleted', {
+			landlord: selectedReview.landlord,
+		})
+		onClose()
 	}
 
 	return (
@@ -119,11 +94,18 @@ const UserRemoveReviewModal = ({
 								data-testid='create-review-form-moderation-reason-1'
 							/>
 						</div>
-						{codeError && <p className='text-red-500'>{codeError}</p>}
+						{codeError && (
+							<p role='alert' className='text-red-700'>
+								{codeError}
+							</p>
+						)}
 					</div>
 				</div>
 				<div className='mt-5 gap-2 sm:mt-4 sm:flex sm:flex-row-reverse'>
-					<Button onClick={() => onSubmitRemoveReview()}>
+					<Button
+						disabled={submitting}
+						onClick={() => void onSubmitRemoveReview()}
+					>
 						{t('user-delete.submit')}
 					</Button>
 					<ButtonLight onClick={onClose}>{t('user-delete.cancel')}</ButtonLight>

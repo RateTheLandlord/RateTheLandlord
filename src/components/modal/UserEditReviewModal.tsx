@@ -3,7 +3,7 @@ import countries from '@/util/countries/countries.json'
 import { country_codes } from '@/util/helpers/getCountryCodes'
 import { useEffect, useState } from 'react'
 
-import { UserUpdateReviewResponse } from '@/lib/review/types/Responses'
+import { Message } from '@/lib/review/types/Responses'
 import { getStates } from '@/util/countries/combineStates'
 import { UserReview } from '@/util/interfaces/Interfaces'
 import { useTranslations } from 'next-intl'
@@ -12,6 +12,7 @@ import { toast } from 'react-toastify'
 import Button from '../ui/Button'
 import ButtonLight from '../ui/ButtonLight'
 import ModalShell from './ModalShell'
+import { useReviewCodeRequest } from './useReviewCodeRequest'
 
 const UserEditReviewModal = ({
 	onClose,
@@ -34,8 +35,8 @@ const UserEditReviewModal = ({
 	const [rent, setRent] = useState<number | null>(
 		selectedReview?.rent != null ? Number(selectedReview.rent) : null,
 	)
-	const [codeError, setCodeError] = useState('')
 	const [userCode, setUserCode] = useState('')
+	const { submit, submitting, codeError } = useReviewCodeRequest()
 
 	const checkLocalStorageUserKey = () => {
 		const key = localStorage.getItem(`rtl:${selectedReview.id}`)
@@ -48,8 +49,7 @@ const UserEditReviewModal = ({
 
 	const isIreland = country === 'IE'
 
-	const onSubmitEditReview = () => {
-		const apiUrl = '/api/user-update/update'
+	const onSubmitEditReview = async () => {
 		const editedReview = {
 			...selectedReview,
 			landlord: landlord,
@@ -60,51 +60,29 @@ const UserEditReviewModal = ({
 			review: review,
 			rent: rent !== null ? Number(rent) : null,
 		}
-		const body = {
+		const result = await submit('update', {
 			review: editedReview,
 			id: selectedReview?.id,
 			user_code: userCode,
-		}
-		fetch(apiUrl, {
-			method: 'POST',
-			headers: {
-				'Content-Type': 'application/json',
-			},
-			body: JSON.stringify(body),
 		})
-			.then((result) => {
-				if (!result.ok) {
-					onClose()
-					throw new Error()
-				} else {
-					return result.json()
-				}
-			})
-			.then((data: UserUpdateReviewResponse) => {
-				if (data.success) {
-					toast.success('Success!')
-					fetch(
-						`/api/force-revalidate?path=${encodeURIComponent(landlord)}`,
-					).catch(() => console.error('Revalidate Failed'))
+		if (!result?.success) {
+			if (result?.message === Message.INCORRECT) {
+				posthog.capture('user_code.incorrect_code_entry', {
+					landlord: selectedReview.landlord,
+					message: result.message,
+				})
+			}
+			return
+		}
 
-					onClose()
-					posthog.capture('user_code.review_edited', {
-						landlord: selectedReview?.landlord,
-					})
-				} else {
-					setCodeError(`${t('user-code.incorrect')}`)
-					posthog.capture('user_code.incorrect_code_entry', {
-						landlord: selectedReview?.landlord,
-						message: data.message,
-					})
-				}
-				onClose()
-			})
-			.catch((err) => {
-				console.log(err)
-				toast.error('Failure: Something went wrong, please try again.')
-				onClose()
-			})
+		toast.success('Success!')
+		void fetch(
+			`/api/force-revalidate?path=${encodeURIComponent(landlord)}`,
+		).catch(() => console.error('Revalidate Failed'))
+		posthog.capture('user_code.review_edited', {
+			landlord: selectedReview.landlord,
+		})
+		onClose()
 	}
 	return (
 		<ModalShell title={t('user-edit.edit')} onClose={onClose}>
@@ -264,14 +242,21 @@ const UserEditReviewModal = ({
 								data-testid='create-review-form-moderation-reason-1'
 							/>
 						</div>
-						{codeError && <p className='text-red-500'>{codeError}</p>}
+						{codeError && (
+							<p role='alert' className='text-red-700'>
+								{codeError}
+							</p>
+						)}
 					</div>
 				</div>
 				<div className='mt-4'>
 					<ReviewModerationNotice />
 				</div>
 				<div className='mt-5 gap-2 sm:mt-4 sm:flex sm:flex-row-reverse'>
-					<Button onClick={() => onSubmitEditReview()}>
+					<Button
+						disabled={submitting}
+						onClick={() => void onSubmitEditReview()}
+					>
 						{t('user-edit.submit')}
 					</Button>
 					<ButtonLight onClick={onClose}>{t('user-edit.cancel')}</ButtonLight>

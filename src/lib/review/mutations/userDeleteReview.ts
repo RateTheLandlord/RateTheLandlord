@@ -5,8 +5,9 @@ import { authorizeReviewCode } from './authorizeReviewCode'
 export async function userDeleteReview(
 	id: number,
 	userCode: string,
+	captchaToken?: string,
 ): Promise<UserUpdateReviewResponse> {
-	const authorization = await authorizeReviewCode(id, userCode)
+	const authorization = await authorizeReviewCode(id, userCode, captchaToken)
 	if (!authorization.success) return authorization
 
 	const deleted = await sql`

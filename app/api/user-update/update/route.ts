@@ -1,7 +1,7 @@
 import { userUpdateReview } from '@/lib/review/mutations/userUpdateReview'
 import { REVIEW_TEXT_LIMIT } from '@/lib/review/submission'
 import { handleCorsPreflight, withCors } from '@/util/routeHandlerCors'
-import { checkRouteRateLimit } from '@/util/routeHandlerRateLimit'
+import { checkReviewCodeRateLimit } from '@/util/routeHandlerRateLimit'
 import type { UserUpdatedReview } from '@/util/interfaces/Interfaces'
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
@@ -50,14 +50,12 @@ const isValidReview = (value: unknown): value is UserUpdatedReview => {
 }
 
 export function OPTIONS(request: Request) {
-	const limited = checkRouteRateLimit(request)
-	if (limited) return limited
 	return handleCorsPreflight(request)!
 }
 
 export async function POST(request: Request) {
-	const limited = checkRouteRateLimit(request)
-	if (limited) return limited
+	const limited = checkReviewCodeRateLimit(request)
+	if (limited) return withCors(request, limited)
 
 	try {
 		const body: unknown = await request.json()
@@ -68,7 +66,7 @@ export async function POST(request: Request) {
 			)
 		}
 
-		const { id, review, user_code } = body
+		const { id, review, user_code, captchaToken } = body
 		if (
 			typeof id !== 'number' ||
 			!Number.isSafeInteger(id) ||
@@ -76,6 +74,8 @@ export async function POST(request: Request) {
 			typeof user_code !== 'string' ||
 			user_code.trim().length === 0 ||
 			user_code.length > 256 ||
+			(captchaToken !== undefined &&
+				(typeof captchaToken !== 'string' || !captchaToken.trim())) ||
 			!isValidReview(review)
 		) {
 			return withCors(
@@ -84,7 +84,7 @@ export async function POST(request: Request) {
 			)
 		}
 
-		const result = await userUpdateReview(id, review, user_code)
+		const result = await userUpdateReview(id, review, user_code, captchaToken)
 		return withCors(request, Response.json(result))
 	} catch (error) {
 		console.error('Failed to update user review:', error)

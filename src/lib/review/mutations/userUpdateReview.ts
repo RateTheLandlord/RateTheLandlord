@@ -8,8 +8,9 @@ export async function userUpdateReview(
 	id: number,
 	review: UserUpdatedReview,
 	userCode: string,
+	captchaToken?: string,
 ): Promise<UserUpdateReviewResponse> {
-	const authorization = await authorizeReviewCode(id, userCode)
+	const authorization = await authorizeReviewCode(id, userCode, captchaToken)
 	if (!authorization.success) return authorization
 
 	const reviewText = review.review.trim()
