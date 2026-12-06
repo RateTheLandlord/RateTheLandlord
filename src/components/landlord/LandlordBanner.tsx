@@ -1,14 +1,8 @@
-import { SuspiciousLandlord } from '@/util/interfaces/Interfaces'
-
-interface IProps {
-	landlord: SuspiciousLandlord
-}
-
-const LandlordBanner = ({ landlord }: IProps) => {
+const LandlordBanner = ({ message }: { message: string }) => {
 	return (
 		<div className='rounded-xl bg-red-200 p-1'>
 			<div className='text-center sm:py-1'>
-				<p>{landlord.message}</p>
+				<p>{message}</p>
 			</div>
 		</div>
 	)

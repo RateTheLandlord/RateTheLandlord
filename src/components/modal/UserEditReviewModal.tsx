@@ -1,3 +1,4 @@
+import { ReviewModerationNotice } from '@/components/reviews/ReviewModerationNotice'
 import countries from '@/util/countries/countries.json'
 import { country_codes } from '@/util/helpers/getCountryCodes'
 import { useEffect, useState } from 'react'
@@ -265,6 +266,9 @@ const UserEditReviewModal = ({
 						</div>
 						{codeError && <p className='text-red-500'>{codeError}</p>}
 					</div>
+				</div>
+				<div className='mt-4'>
+					<ReviewModerationNotice />
 				</div>
 				<div className='mt-5 gap-2 sm:mt-4 sm:flex sm:flex-row-reverse'>
 					<Button onClick={() => onSubmitEditReview()}>

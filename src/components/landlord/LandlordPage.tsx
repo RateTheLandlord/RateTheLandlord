@@ -5,7 +5,7 @@ import LandlordInfo from './LandlordInfo'
 import OtherLandlordInfo from './OtherLandlord'
 import LandlordBanner from './LandlordBanner'
 import { useTranslations } from 'next-intl'
-import { SortOptions, SuspiciousLandlord } from '@/util/interfaces/Interfaces'
+import type { SortOptions } from '@/util/interfaces/Interfaces'
 import Spinner from '../ui/Spinner'
 import { sortOptions } from '@/util/helpers/filterOptions'
 import SortList from '../reviews/ui/SortList'
@@ -25,14 +25,13 @@ interface IProps {
 
 const LandlordPage = ({ landlord, data }: IProps) => {
 	const t = useTranslations('reviews')
-	const [bannerOpen, setBannerOpen] = useState<boolean>(false)
 	const [showSuspiciousReviews, setShowSuspiciousReviews] = useState(false)
 
 	const [sortState, setSortState] = useState<SortOptions | null>(
 		filteredSortOptions[0],
 	)
 
-	const { data: suspiciousLandlord } = useSWR<SuspiciousLandlord | boolean>(
+	const { data: warning } = useSWR<{ message: string } | false>(
 		`/api/suspicious-landlords/get-suspicious-landlord?landlord=${encodeURIComponent(
 			landlord,
 		)}`,
@@ -40,13 +39,10 @@ const LandlordPage = ({ landlord, data }: IProps) => {
 	)
 
 	useEffect(() => {
-		if (suspiciousLandlord) {
-			setBannerOpen(true)
+		if (warning) {
 			setSortState(filteredSortOptions[1])
-		} else {
-			setBannerOpen(false)
 		}
-	}, [suspiciousLandlord])
+	}, [warning])
 
 	const sortedReviews = useMemo(() => {
 		const reviews = [...data.reviews]
@@ -96,13 +92,7 @@ const LandlordPage = ({ landlord, data }: IProps) => {
 			<div className='mt-3 flex w-full justify-center'>
 				<div className='mx-auto flex max-w-full flex-col gap-3 px-4 sm:px-6 lg:max-w-7xl lg:px-8'>
 					<AdsComponent slot={AD_UNITS.LANDLORD} />
-					{bannerOpen ? (
-						<LandlordBanner
-							landlord={suspiciousLandlord as SuspiciousLandlord}
-						/>
-					) : (
-						false
-					)}
+					{warning && <LandlordBanner message={warning.message} />}
 					<LandlordInfo name={landlord} data={data} />
 					<div className='flex w-full justify-between py-2'>
 						<SortList

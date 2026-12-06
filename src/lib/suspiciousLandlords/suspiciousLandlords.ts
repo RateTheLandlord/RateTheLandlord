@@ -24,18 +24,14 @@ export async function getSuspiciousLandlords(): Promise<GetSuspiciousLandlordRes
 
 export async function getOneSuspiciousLandlord(
 	landlord: string,
-): Promise<SuspiciousLandlord | boolean> {
-	// Fetch Landlords
-	const foundLandlord =
-		await sql`SELECT * from spam_landlords WHERE landlord = ${landlord.toLocaleUpperCase()} LIMIT 1;`
-
-	if (foundLandlord.length) {
-		return foundLandlord[0] as SuspiciousLandlord
-	} else {
-		return false
-	}
-
-	// Return ResourcesResponse object
+): Promise<{ message: string } | false> {
+	const [warning] = await sql<{ message: string }[]>`
+		SELECT message
+		FROM spam_landlords
+		WHERE landlord = ${landlord.toLocaleUpperCase()}
+		LIMIT 1
+	`
+	return warning ?? false
 }
 
 export async function create(

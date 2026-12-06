@@ -18,9 +18,10 @@ test('renders moderation section with title and info paragraphs', () => {
 	const infoParagraphs = moderationSection.querySelectorAll(
 		"p[role='paragraph']",
 	)
-	expect(infoParagraphs).toHaveLength(6)
+	expect(infoParagraphs).toHaveLength(7)
 	expect(infoParagraphs[0]).toHaveTextContent('about.moderation.info-1')
-	expect(infoParagraphs[1]).toHaveTextContent('about.moderation.info-2')
+	expect(infoParagraphs[1]).toHaveTextContent('about.moderation.ai-disclosure')
+	expect(infoParagraphs[2]).toHaveTextContent('about.moderation.info-2')
 })
 
 it('Should not have a11y violation', async () => {

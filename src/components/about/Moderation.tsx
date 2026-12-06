@@ -6,6 +6,7 @@ const Moderation = () => {
 	const t = useTranslations('about')
 	const keys = [
 		'moderation.info-1',
+		'moderation.ai-disclosure',
 		'moderation.info-2',
 		'moderation.info-3',
 		'moderation.info-4',

@@ -1,3 +1,5 @@
+import { ReviewModerationDisclosure } from '@/components/reviews/ReviewModerationNotice'
+
 const Privacy = () => {
 	return (
 		<div data-testid='about-terms-1' className='w-full bg-white'>
@@ -14,8 +16,8 @@ const Privacy = () => {
 				</p>
 				<h2 className=''>1. Information Collection</h2>
 				<p>
-					We do not collect any personal information from visitors to our
-					website.
+					You can submit a review without providing your name, email address, or
+					phone number. You choose what to include in the review text.
 				</p>
 				<h2 className=''>2. Cookies and Tracking Technologies</h2>
 				<p>
@@ -25,15 +27,11 @@ const Privacy = () => {
 					(outlined below).
 				</p>
 				<h2 className=''>3. Information Sharing</h2>
-				<p>
-					We do not share any information with third parties, as we do not
-					collect any information in the first place.
-				</p>
+				<ReviewModerationDisclosure />
 				<h2 className=''>4. Data Security</h2>
 				<p>
-					While we do not collect any personal information, we still take
-					appropriate measures to ensure the security of our website and protect
-					against unauthorized access, alteration, disclosure, or destruction.
+					We take measures to protect information from unauthorized access,
+					alteration, disclosure, or destruction.
 				</p>
 				<h2 className=''>5. Children&apos;s Privacy</h2>
 				<p>
@@ -128,12 +126,11 @@ const Privacy = () => {
 					harassment. The naming of individuals in regards to a corporation
 					(such as a Property Management Company) are not allowed.
 					<br />
-					Rate The Landlord Inc. does not otherwise collect or process personal
-					information. Reviews are considered legitimate expression and
-					contributions to the public debate. If the review contains personal
-					information as defined by the GDPR it may be edited or removed. If you
-					have any questions, please contact us at the email below or report the
-					Review for further assessment.
+					Reviews are considered legitimate expression and contributions to the
+					public debate. If the review contains personal information as defined
+					by the GDPR it may be edited or removed. If you have any questions,
+					please contact us at the email below or report the Review for further
+					assessment.
 				</p>
 
 				<h2 className=''>10. DSA</h2>
