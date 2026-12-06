@@ -34,6 +34,20 @@ jobs:
             exit 1
           fi
 
+      - name: Checkout release tag
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.release.tag_name }}
+          persist-credentials: false
+
+      - name: Set up Bun
+        uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version: 1.4.5
+
+      - name: Audit production dependencies
+        run: bun audit --production --audit-level=high
+
       - name: Run E2E release gate
         env:
           GH_TOKEN: ${{ secrets.E2E_REPO_TOKEN }}
@@ -90,12 +104,6 @@ jobs:
 
           echo "::error::Timed out waiting for the E2E release gate."
           exit 1
-
-      - name: Checkout release tag
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          ref: ${{ github.event.release.tag_name }}
-          persist-credentials: false
 
       - name: Log in to Docker Hub
         uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0

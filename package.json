@@ -63,7 +63,6 @@
 		"@tailwindcss/aspect-ratio": "^0.4.2",
 		"@tailwindcss/forms": "^0.5.11",
 		"@tailwindcss/line-clamp": "^0.4.4",
-		"@tailwindcss/typography": "^0.5.20",
 		"@testing-library/jest-dom": "^8.0.0",
 		"@testing-library/react": "^16.3.3",
 		"@testing-library/user-event": "^14.6.13",
@@ -108,7 +107,6 @@
 		"redux-mock-store": "^1.5.5",
 		"tailwindcss": "^4.3.5",
 		"ts-jest": "^29.4.15",
-		"tsm": "^2.3.0",
 		"typescript": "^5.9.3",
 		"typescript-eslint": "^8.73.0"
 	},
