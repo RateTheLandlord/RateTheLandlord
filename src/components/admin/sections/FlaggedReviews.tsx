@@ -1,30 +1,68 @@
 import { useModal } from '@/components/modal/ModalContext'
 import Spinner from '@/components/ui/Spinner'
-import { fetcher } from '@/util/helpers/fetcher'
-import { Review } from '@/util/interfaces/Interfaces'
+import type { FlaggedReview, ReviewReport } from '@/lib/review/flagged'
+import { FetchResponseError } from '@/util/helpers/fetcher'
+import type { Review } from '@/util/interfaces/Interfaces'
 import dayjs from 'dayjs'
-import { useEffect, useState } from 'react'
 import { toast } from 'react-toastify'
 import useSWR from 'swr'
 
+function ReviewReportHistory({
+	flagReason,
+	reports,
+}: {
+	flagReason: string | null
+	reports: ReviewReport[]
+}) {
+	const history = reports.filter(
+		(report) => report.reported_at !== null || report.reason !== flagReason,
+	)
+
+	return (
+		<>
+			{flagReason && <p>{flagReason}</p>}
+			{history.length > 0 && (
+				<details className='mt-2'>
+					<summary className='cursor-pointer font-medium text-indigo-700'>
+						Report history ({history.length})
+					</summary>
+					<ul className='mt-2 space-y-2'>
+						{history.map(({ id, reason, reported_at }) => (
+							<li key={id}>
+								<p className='text-xs text-gray-600'>
+									{reported_at === null ? (
+										'Earlier flag reason'
+									) : (
+										<time dateTime={reported_at}>
+											{dayjs(reported_at).format('YYYY-MM-DD HH:mm:ss')}
+										</time>
+									)}
+								</p>
+								<p>{reason}</p>
+							</li>
+						))}
+					</ul>
+				</details>
+			)}
+		</>
+	)
+}
+
 const FlaggedReviews = () => {
 	const { openModal } = useModal()
-
-	const [flaggedReviews, setFlaggedReviews] = useState<Review[]>([])
 
 	const {
 		data: reviews,
 		error,
 		mutate,
-	} = useSWR<Review[], unknown>('/api/admin/get-flagged', fetcher)
-
-	useEffect(() => {
-		if (reviews) {
-			if (reviews.length) {
-				setFlaggedReviews([...reviews])
-			}
-		}
-	}, [reviews])
+	} = useSWR<FlaggedReview[], unknown>(
+		'/api/admin/get-flagged',
+		async (url: string) => {
+			const response = await fetch(url)
+			if (!response.ok) throw new FetchResponseError(response.status)
+			return (await response.json()) as FlaggedReview[]
+		},
+	)
 
 	if (error) return <div>failed to load</div>
 	if (!reviews) return <Spinner />
@@ -62,7 +100,7 @@ const FlaggedReviews = () => {
 			data-testid='flagged-reviews'
 			className='container flex w-full flex-wrap justify-center'
 		>
-			<div className='ring-opacity-5 container -mx-4 overflow-hidden shadow ring-1 ring-black sm:-mx-6 md:mx-0 md:rounded-lg'>
+			<div className='ring-opacity-5 container -mx-4 overflow-x-auto shadow ring-1 ring-black sm:-mx-6 md:mx-0 md:rounded-lg'>
 				<table className='min-w-full divide-y divide-gray-300'>
 					<thead className='bg-gray-50'>
 						<tr>
@@ -74,9 +112,9 @@ const FlaggedReviews = () => {
 							</th>
 							<th
 								scope='col'
-								className='hidden px-3 py-3.5 text-left text-sm text-gray-900 lg:table-cell'
+								className='px-3 py-3.5 text-left text-sm text-gray-900'
 							>
-								Reason
+								Moderation history
 							</th>
 							<th
 								scope='col'
@@ -97,31 +135,33 @@ const FlaggedReviews = () => {
 								<span className='sr-only'>Edit</span>
 							</th>
 							<th scope='col' className='relative py-3.5 pr-4 pl-3 sm:pr-6'>
+								<span className='sr-only'>Suspicious</span>
+							</th>
+							<th scope='col' className='relative py-3.5 pr-4 pl-3 sm:pr-6'>
 								<span className='sr-only'>Remove</span>
 							</th>
 						</tr>
 					</thead>
 					<tbody className='divide-y divide-gray-200 bg-white'>
-						{flaggedReviews.map((review) => (
+						{reviews.map(({ report_history = [], ...review }) => (
 							<tr
 								key={review.id}
 								className={`${review.admin_approved ? 'bg-green-100' : ''}`}
 							>
 								<td className='w-full max-w-0 py-4 pr-3 pl-4 text-sm text-gray-900 sm:w-auto sm:max-w-none sm:pl-6'>
 									{review.landlord}
-									<dl className='lg:hidden'>
-										<dt className='sr-only'>Reason</dt>
-										<dd className='mt-1 truncate text-gray-500'>
-											{review.flagged_reason}
-										</dd>
-										<dt className='sr-only sm:hidden'>Review</dt>
-										<dd className='mt-1 truncate text-gray-700 sm:hidden'>
+									<dl className='sm:hidden'>
+										<dt className='sr-only'>Review</dt>
+										<dd className='mt-1 truncate text-gray-700'>
 											{review.review}
 										</dd>
 									</dl>
 								</td>
-								<td className='hidden max-w-xs px-3 py-4 text-sm text-gray-500 lg:table-cell'>
-									{review.flagged_reason}
+								<td className='max-w-xs min-w-40 px-3 py-4 text-sm wrap-anywhere text-gray-700'>
+									<ReviewReportHistory
+										flagReason={review.flagged_reason}
+										reports={report_history}
+									/>
 								</td>
 								<td className='hidden max-w-xs px-3 py-4 text-sm text-gray-500 lg:table-cell'>
 									{dayjs(review.date_added).format('YYYY-MM-DD HH:mm:ss')}
