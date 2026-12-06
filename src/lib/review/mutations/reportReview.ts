@@ -5,10 +5,16 @@ export async function reportReview(
 	reason: string,
 ): Promise<number | null> {
 	reason = reason.length > 250 ? `${reason.substring(0, 250)}...` : reason
-	const [updated] = await sql<
-		{ id: number }[]
-	>`UPDATE review SET flagged = true, flagged_reason = ${reason}
-      WHERE id = ${id} RETURNING id;`
+	const [report] = await sql<{ review_id: number }[]>`
+		WITH flagged_review AS (
+			UPDATE review SET flagged = true
+			WHERE id = ${id} AND delete_date IS NULL
+			RETURNING id
+		)
+		INSERT INTO review_report (review_id, reason)
+		SELECT id, ${reason} FROM flagged_review
+		RETURNING review_id
+	`
 
-	return updated?.id ?? null
+	return report?.review_id ?? null
 }

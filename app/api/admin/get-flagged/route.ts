@@ -20,6 +20,7 @@ export const GET = auth0.withApiAuthRequired(async (request: Request) => {
 		)
 	}
 
+	response.headers.set('Cache-Control', 'private, no-store')
 	return withCors(
 		request,
 		NextResponse.json(await getFlagged(), { headers: response.headers }),
