@@ -1,4 +1,3 @@
-import typography from '@tailwindcss/typography'
 import forms from '@tailwindcss/forms'
 import aspectRatio from '@tailwindcss/aspect-ratio'
 
@@ -33,5 +32,5 @@ export default {
 			},
 		},
 	},
-	plugins: [typography, forms, aspectRatio],
+	plugins: [forms, aspectRatio],
 }
