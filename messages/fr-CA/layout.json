@@ -1,7 +1,9 @@
 {
 	"layout": {
 		"footer": {
-			"copy": "Rate The Landlord Inc. Tous droits réservés."
+			"copy": "Rate The Landlord Inc. Tous droits réservés.",
+			"terms": "Conditions d’utilisation",
+			"privacy": "Politique de confidentialité"
 		},
 		"not-found": {
 			"title": "Page introuvable",

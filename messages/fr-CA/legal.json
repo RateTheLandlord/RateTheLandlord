@@ -1,0 +1,150 @@
+{
+	"privacy": {
+		"title": "Politique de confidentialité",
+		"description": "Consultez la politique de confidentialité de Rate The Landlord et apprenez comment les renseignements soumis et les avis sont traités.",
+		"introduction": "Chez ratethelandlord.org, nous accordons de l’importance à votre vie privée et nous nous engageons à préserver la confidentialité de vos renseignements. La présente politique explique comment nous traitons les données sur notre site Web.",
+		"sections": {
+			"collection": {
+				"heading": "1. Collecte de renseignements",
+				"paragraphs": [
+					"Vous pouvez soumettre un avis sans fournir votre nom, votre adresse courriel ni votre numéro de téléphone. Vous choisissez les renseignements à inclure dans le texte de l’avis."
+				]
+			},
+			"cookies": {
+				"heading": "2. Témoins et technologies de suivi",
+				"paragraphs": [
+					"Notre site Web recueille des renseignements sur les personnes qui le visitent uniquement au moyen des témoins (cookies) et des autres technologies de suivi utilisés par les services décrits ci-dessous, soit notre service d’analyse PostHog, Google reCAPTCHA et Google Ads."
+				]
+			},
+			"sharing": {
+				"heading": "3. Communication de renseignements",
+				"paragraphs": []
+			},
+			"security": {
+				"heading": "4. Sécurité des données",
+				"paragraphs": [
+					"Nous prenons des mesures pour protéger les renseignements contre l’accès, la modification, la divulgation ou la destruction non autorisés."
+				]
+			},
+			"children": {
+				"heading": "5. Vie privée des enfants",
+				"paragraphs": [
+					"Notre site Web ne s’adresse pas aux enfants de moins de 13 ans. Nous ne recueillons pas sciemment de renseignements personnels auprès d’enfants."
+				]
+			},
+			"analytics": {
+				"heading": "6. Services d’analyse",
+				"paragraphs": [
+					"Nous utilisons un service d’analyse tiers, PostHog, pour comprendre comment les personnes qui visitent notre site Web interagissent avec celui-ci. Ce service recueille des renseignements tels que votre adresse IP, le type de navigateur, des renseignements sur votre appareil et vos habitudes d’utilisation.",
+					"Les renseignements produits par ce service servent à analyser les tendances, à suivre les déplacements sur le site Web et à recueillir des données démographiques sur les personnes qui l’utilisent. Ils nous aident à améliorer le site et à adapter son contenu à leurs besoins.",
+					"Nous utilisons PostHog sur notre site Web pour recueillir et analyser des données sur les interactions et les comportements des utilisateurs. PostHog recueille des renseignements tels que votre adresse IP, le type de navigateur, des renseignements sur votre appareil et vos interactions avec le site. Les renseignements recueillis servent à analyser les tendances, à suivre les déplacements sur le site et à obtenir des données démographiques sur les utilisateurs. Ils nous aident à améliorer le site et à adapter son contenu aux besoins de ses utilisateurs. PostHog peut utiliser des témoins ou d’autres technologies de suivi pour recueillir et conserver ces renseignements. En utilisant notre site Web, vous consentez au traitement de vos données par PostHog de la manière et aux fins décrites ci-dessus. Votre utilisation de PostHog est assujettie à sa politique de confidentialité et à ses conditions d’utilisation, qui régissent la collecte et l’utilisation des données par PostHog dans le cadre de ses services d’analyse.",
+					"En utilisant notre site Web, vous consentez au traitement de vos données par PostHog de la manière et aux fins décrites ci-dessus."
+				]
+			},
+			"botDetection": {
+				"heading": "7. Services de détection des robots",
+				"paragraphs": [
+					"Nous utilisons Google reCAPTCHA sur notre site Web pour nous protéger contre les abus automatisés, comme le pourriel et le trafic généré par des robots. reCAPTCHA recueille certains renseignements pour distinguer les personnes des robots, notamment les adresses IP, les renseignements sur le navigateur et l’appareil, ainsi que des données sur les interactions.",
+					"Les renseignements recueillis par reCAPTCHA servent uniquement à détecter les robots et ne sont pas utilisés pour identifier personnellement les utilisateurs. En utilisant notre site Web, vous consentez au traitement de vos données par Google reCAPTCHA de la manière et aux fins décrites ci-dessus.",
+					"Votre utilisation de reCAPTCHA est assujettie à la politique de confidentialité et aux conditions d’utilisation de Google, qui régissent la collecte et l’utilisation des données par Google dans le cadre de reCAPTCHA."
+				]
+			},
+			"advertising": {
+				"heading": "8. Services publicitaires",
+				"paragraphs": [
+					"Nous utilisons Google Ads sur notre site Web pour afficher des publicités. Google Ads peut utiliser des témoins et d’autres technologies de suivi pour recueillir des renseignements sur vos visites sur ce site et sur d’autres sites Web, afin de vous présenter des publicités ciblées pour des biens et services susceptibles de vous intéresser.",
+					"Les renseignements recueillis par Google Ads peuvent comprendre votre adresse IP, le type de navigateur, des renseignements sur votre appareil et vos interactions avec le contenu publicitaire. Ils servent à personnaliser les publicités qui vous sont présentées et à mesurer l’efficacité des campagnes publicitaires.",
+					"En utilisant notre site Web, vous consentez au traitement de vos données par Google Ads de la manière et aux fins décrites ci-dessus.",
+					"Votre utilisation de Google Ads est assujettie à la politique de confidentialité et aux conditions d’utilisation de Google, qui régissent la collecte et l’utilisation des données par Google dans le cadre de ses services publicitaires."
+				]
+			},
+			"gdpr": {
+				"heading": "9. Règlement général sur la protection des données (RGPD)",
+				"subheading": "Noms des propriétaires",
+				"paragraphs": [
+					"Nous permettons aux utilisateurs de soumettre du contenu qui utilise ou mentionne le nom d’un propriétaire, à condition que ce contenu respecte nos lignes directrices en matière de modération. Le nom d’un propriétaire peut être mentionné pour décrire son comportement ou sa façon d’exercer ses activités en tant que propriétaire sous ce nom. Nous estimons que ces renseignements sont essentiels pour que les futurs locataires soient aussi bien informés que possible. Nous n’autorisons pas les avis qui contiennent des commentaires négatifs sur des personnes identifiables en dehors de ce groupe. Nous pouvons autoriser des avis qui mentionnent des caractéristiques démographiques d’une personne identifiable si nous estimons que ces renseignements servent à décrire une relation entre propriétaire et locataire. Les discussions générales sur les comportements répréhensibles des propriétaires sont permises, y compris la plupart des discussions portant sur des activités illégales, la discrimination et le harcèlement sexuel. Nous n’autorisons pas la mention du nom de personnes dans le contexte d’une société, comme une entreprise de gestion immobilière.",
+					"Les avis sont considérés comme une forme d’expression légitime et une contribution au débat public. Si un avis contient des renseignements personnels au sens du RGPD, il peut être modifié ou supprimé. Pour toute question, écrivez-nous à l’adresse courriel ci-dessous ou signalez l’avis pour qu’il fasse l’objet d’un examen plus approfondi."
+				]
+			},
+			"dsa": {
+				"heading": "10. Règlement sur les services numériques (DSA)",
+				"paragraphs": [
+					"La section du site Web consacrée aux avis sur les propriétaires permet aux utilisateurs de partager leurs opinions et leurs expériences avec des propriétaires. Ces avis sont soumis à titre individuel et ne reflètent pas nécessairement le point de vue des propriétaires du site Web ni celui de ses administrateurs.",
+					"Exactitude des renseignements. Nous ne pouvons garantir la validité de tous les renseignements publiés. Nous encourageons les utilisateurs à effectuer leurs propres recherches et vérifications avant de prendre une décision fondée sur les renseignements présentés sur ce site Web.",
+					"Modération. Les avis peuvent être modérés pour assurer le respect de nos lignes directrices en matière de modération. Nous nous réservons le droit de retirer les avis jugés inappropriés ou inexacts, ou qui contreviennent à nos conditions d’utilisation.",
+					"Avis juridique. Les avis et les opinions exprimés sur ce site Web sont uniquement ceux de leurs auteurs et ne constituent pas des conseils juridiques ou professionnels. Nous n’appuyons aucun propriétaire ni aucune entreprise de gestion immobilière mentionnés dans ces avis.",
+					"Responsabilité. Nous déclinons toute responsabilité à l’égard des dommages ou des pertes découlant de l’utilisation des renseignements présentés sur ce site Web. Toute personne qui se fie aux avis le fait à ses propres risques.",
+					"Mises à jour. Le présent avis peut être mis à jour de temps à autre. Nous invitons les utilisateurs à le consulter périodiquement pour prendre connaissance des modifications.",
+					"En utilisant ce site Web, vous acceptez de respecter les conditions énoncées dans le présent avis."
+				]
+			},
+			"changes": {
+				"heading": "11. Modifications de la politique de confidentialité",
+				"paragraphs": [
+					"Nous nous réservons le droit de mettre à jour ou de modifier notre politique de confidentialité à tout moment. Les modifications entrent en vigueur dès la publication de la politique mise à jour sur cette page."
+				]
+			},
+			"contact": {
+				"heading": "12. Coordonnées",
+				"paragraphs": [
+					"Pour toute question au sujet de la politique de confidentialité, écrivez-nous à contact@ratethelandlord.org."
+				]
+			}
+		}
+	},
+	"terms": {
+		"title": "Conditions d’utilisation",
+		"description": "Consultez les conditions qui encadrent l’utilisation de Rate The Landlord, la publication d’avis et les contributions des utilisateurs.",
+		"introduction": "Bienvenue sur ratethelandlord.org. En accédant à ce site Web, vous acceptez de respecter les conditions d’utilisation suivantes et d’être lié par celles-ci. Veuillez les lire attentivement avant d’utiliser le site Web.",
+		"sections": {
+			"acceptance": {
+				"heading": "1. Acceptation des conditions",
+				"paragraphs": [
+					"En accédant à ratethelandlord.org ou en l’utilisant, vous acceptez d’être lié par les présentes conditions d’utilisation ainsi que par toutes les lois et tous les règlements applicables. Si vous refusez l’une ou l’autre de ces conditions, il vous est interdit d’utiliser ce site ou d’y accéder."
+				]
+			},
+			"content": {
+				"heading": "2. Utilisation du contenu",
+				"paragraphs": [
+					"Tout le contenu de ratethelandlord.org est fourni à titre informatif seulement. Vous pouvez le consulter, le copier et l’imprimer uniquement pour votre usage personnel et non commercial. Vous ne pouvez, sans le consentement écrit préalable de ratethelandlord.org, modifier, distribuer, transmettre, afficher, reproduire, publier, concéder sous licence, transférer ou vendre le contenu obtenu sur ratethelandlord.org, ni créer d’œuvres dérivées à partir de ce contenu."
+				]
+			},
+			"disclaimer": {
+				"heading": "3. Exclusion de garanties",
+				"paragraphs": [
+					"Les renseignements sur ratethelandlord.org sont fournis « tels quels », sans déclaration ni garantie, expresse ou implicite. ratethelandlord.org ne fait aucune déclaration et ne donne aucune garantie quant à l’exactitude ou à l’exhaustivité des renseignements présentés sur le site Web."
+				]
+			},
+			"liability": {
+				"heading": "4. Limites de responsabilité",
+				"paragraphs": [
+					"En aucun cas ratethelandlord.org ne peut être tenu responsable de dommages découlant de l’utilisation ou de l’impossibilité d’utiliser le contenu de ratethelandlord.org, même si ratethelandlord.org ou son représentant autorisé a été avisé, oralement ou par écrit, de la possibilité de tels dommages."
+				]
+			},
+			"thirdParty": {
+				"heading": "5. Liens vers des sites Web de tiers",
+				"paragraphs": [
+					"ratethelandlord.org peut contenir des liens vers des sites Web ou des services de tiers qui ne lui appartiennent pas et qu’il ne contrôle pas. ratethelandlord.org n’exerce aucun contrôle et n’assume aucune responsabilité à l’égard du contenu, des politiques de confidentialité ou des pratiques de ces sites ou services. Vous reconnaissez et acceptez également que ratethelandlord.org ne peut être tenu responsable, directement ou indirectement, de tout dommage ou de toute perte causés ou prétendument causés par l’utilisation de ces contenus, biens ou services, par le fait de s’y fier, ou en lien avec ceux-ci, lorsqu’ils sont offerts sur ces sites ou services ou par leur intermédiaire."
+				]
+			},
+			"governingLaw": {
+				"heading": "6. Droit applicable",
+				"paragraphs": [
+					"Toute réclamation liée au site Web ratethelandlord.org est régie par les lois du territoire où se trouve ratethelandlord.org, sans égard aux règles de conflit de lois de ce territoire."
+				]
+			},
+			"changes": {
+				"heading": "7. Modifications",
+				"paragraphs": [
+					"ratethelandlord.org peut réviser les présentes conditions d’utilisation à tout moment et sans préavis. En utilisant ce site Web, vous acceptez d’être lié par la version des conditions en vigueur au moment de votre utilisation."
+				]
+			},
+			"contact": {
+				"heading": "8. Coordonnées",
+				"paragraphs": [
+					"Pour toute question au sujet des présentes conditions d’utilisation, écrivez-nous à contact@ratethelandlord.org."
+				]
+			}
+		}
+	}
+}
