@@ -38,6 +38,7 @@ function SettingsControls() {
 
 afterEach(() => {
 	localStorage.clear()
+	sessionStorage.clear()
 	history.replaceState(null, '', '/')
 	jest.restoreAllMocks()
 })
@@ -77,6 +78,7 @@ it('starts once, waits for a choice, and enters cookieless mode before capturing
 			disable_persistence: true,
 			disable_session_recording: true,
 			person_profiles: 'never',
+			save_campaign_params: false,
 		}),
 	)
 	expect(capture).not.toHaveBeenCalled()
@@ -93,6 +95,7 @@ it('starts once, waits for a choice, and enters cookieless mode before capturing
 			uuid: 'test',
 			event: '$pageview',
 			properties: {
+				token: 'test-posthog',
 				$cookieless_mode: true,
 				$referrer: 'sensitive',
 				landlord: 'name',
@@ -103,6 +106,7 @@ it('starts once, waits for a choice, and enters cookieless mode before capturing
 		uuid: 'test',
 		event: '$pageview',
 		properties: {
+			token: 'test-posthog',
 			$cookieless_mode: true,
 			$process_person_profile: false,
 			$current_url: 'http://localhost/fr-CA/zips',
@@ -112,8 +116,13 @@ it('starts once, waits for a choice, and enters cookieless mode before capturing
 })
 
 it('reopens settings and turns off persistence without modifying saved review codes', async () => {
+	jest.replaceProperty(process, 'env', {
+		...process.env,
+		NEXT_PUBLIC_POSTHOG_KEY: 'test-posthog',
+	})
 	localStorage.setItem(ANALYTICS_CHOICE_KEY, '1')
 	localStorage.setItem('rtl:42', 'saved-review-code')
+	sessionStorage.setItem('ph_test-posthog_window_id', 'analytics-id')
 	const { container } = render(
 		<PHProvider>
 			<SettingsControls />
@@ -128,5 +137,6 @@ it('reopens settings and turns off persistence without modifying saved review co
 	expect(configure).toHaveBeenLastCalledWith({ disable_persistence: true })
 	expect(localStorage.getItem(ANALYTICS_CHOICE_KEY)).toBe('0')
 	expect(localStorage.getItem('rtl:42')).toBe('saved-review-code')
+	expect(sessionStorage.getItem('ph_test-posthog_window_id')).toBeNull()
 	expect(await axe(container)).toHaveNoViolations()
 })

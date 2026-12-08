@@ -41,6 +41,7 @@ const publicSections = new Set([
 	'zips',
 ])
 const safeProperties = new Set([
+	'token', // PostHog's public project key is required for ingestion.
 	'distinct_id',
 	'$device_id',
 	'$session_id',
@@ -126,9 +127,23 @@ export function startBrowserAnalytics(savedChoice: AnalyticsChoice): void {
 		capture_pageview: false,
 		capture_pageleave: false,
 		capture_performance: false,
+		save_campaign_params: false,
 		save_referrer: false,
 		before_send: filterBrowserEvent,
 	})
+	if (savedChoice !== 'granted') clearAnalyticsWindowStorage()
+}
+
+function clearAnalyticsWindowStorage(): void {
+	const key = process.env.NEXT_PUBLIC_POSTHOG_KEY
+	if (!key) return
+	try {
+		// The SDK clears its main persistence but retains these per-tab keys.
+		window.sessionStorage.removeItem(`ph_${key}_window_id`)
+		window.sessionStorage.removeItem(`ph_${key}_primary_window_exists`)
+	} catch {
+		// Storage can be unavailable in restricted browser contexts.
+	}
 }
 
 export function applyAnalyticsChoice(nextChoice: AnalyticsChoice): void {
@@ -142,6 +157,7 @@ export function applyAnalyticsChoice(nextChoice: AnalyticsChoice): void {
 	} else {
 		posthog.clear_opt_in_out_capturing()
 	}
+	if (nextChoice !== 'granted') clearAnalyticsWindowStorage()
 }
 
 export function saveAnalyticsChoice(decision: Decision): Decision {
