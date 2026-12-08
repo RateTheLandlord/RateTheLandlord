@@ -10,10 +10,7 @@ type SpamReviewModalProps = {
 	onClose: () => void
 }
 
-function SpamReviewModal({
-	detectionMethod,
-	onClose,
-}: SpamReviewModalProps) {
+function SpamReviewModal({ detectionMethod, onClose }: SpamReviewModalProps) {
 	const t = useTranslations('createreview')
 	const viewed = useRef(false)
 
