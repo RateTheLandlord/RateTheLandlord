@@ -51,10 +51,9 @@
 			"advertising": {
 				"heading": "8. Advertising Services",
 				"paragraphs": [
-					"We use Google Ads on our website to display advertisements to our visitors. Google Ads may use cookies and other tracking technologies to collect information about your visits to this and other websites in order to provide targeted advertisements about goods and services that may be of interest to you.",
-					"The information collected by Google Ads may include your IP address, browser type, device information, and interactions with ad content. This information is used to personalize the advertisements that are displayed to you and to measure the effectiveness of our advertising campaigns.",
-					"By using our website, you consent to the processing of data about you by Google Ads in the manner and for the purposes set out above.",
-					"Please note that your use of Google Ads is subject to Google's Privacy Policy and Terms of Service, which govern the collection and use of data by Google in connection with advertising services."
+					"We use Google AdSense to display ads. Cookiebot records your advertising choice and shares it with Google. Google may process information such as your IP address and browser information to deliver ads.",
+					"Optional advertising cookies and browser storage require your permission. If you decline, Google may still show eligible Limited Ads without optional advertising storage. Some ad slots may remain empty.",
+					"Use Advertising settings in the footer to review or change your advertising choice. Analytics has its own Cookie settings control."
 				]
 			},
 			"gdpr": {

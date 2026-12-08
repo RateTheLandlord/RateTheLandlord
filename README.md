@@ -199,6 +199,7 @@ Copy `.env.example` for local development. The server checks `DATABASE_URL` on s
 | `NEXT_PUBLIC_MAPBOX_TOKEN` | Mapbox integration |
 | `NEXT_PUBLIC_POSTHOG_HOST` | PostHog host |
 | `NEXT_PUBLIC_POSTHOG_KEY` | PostHog project key |
+| `ADSENSE_COOKIEBOT_DOMAIN_GROUP_ID` | Cookiebot domain group UUID used at runtime for AdSense consent in production builds |
 
 Set `NEXT_PUBLIC_` variables before building because Next.js embeds their values in the build. Keep secrets in the runtime environment. See [Authentication](#authentication) for Auth0 claims and callback URLs.
 
@@ -396,6 +397,17 @@ The Dockerfile includes the standalone output, static assets, public assets, loc
 The production-mode Node.js server schedules the review purge at startup. Reviews due for deletion are purged daily at midnight in the server's time zone. `GET /api/cron` remains available for health checks.
 
 A push to `develop` publishes the `dev` image and dispatches the E2E monitoring workflow. A stable GitHub release runs the E2E release gate before publishing the production image. These workflows publish images. Apply database migrations and configure runtime credentials in the hosting environment separately.
+
+### Advertising consent rollout
+
+Prepare and test the publisher configuration before releasing the AdSense consent integration. The application waits for the consent manager and leaves ad slots empty while there is no usable advertising decision.
+
+1. In [Cookiebot](https://www.cookiebot.com/en/developer/), create a domain group for the correct staging and production hostnames. Use its Google-certified TCF banner worldwide, enable explicit consent, include Google Advertising Products as a vendor, and publish English and French. Let the certified platform collect new advertising choices independently of the site's former analytics banner.
+2. In [AdSense ad serving settings](https://support.google.com/adsense/answer/3234887), disable **Programmatic limited ads** so the declined path uses no invalid-traffic storage. Disable Auto ads for these hosts so Ads are requested through the gated in-page slots. Configure any regional messages or signals needed for the site in the same consent manager and avoid running conflicting TCF banners. [AdSense Limited Ads](https://support.google.com/adsense/answer/14210870)
+3. Run an image built with `NEXT_PUBLIC_ENVIRONMENT=production` on the authorized staging hostname. Supply the Cookiebot domain group UUID as `ADSENSE_COOKIEBOT_DOMAIN_GROUP_ID` at runtime. An unset or invalid UUID leaves ad slots inactive. Use the [PostHog rollout instructions](docs/posthog-events.md#tracking-setup) for analytics.
+4. In fresh browser profiles, test pending, accept, decline, and accept-then-withdraw in both locales. Repeat after reload and navigation. Check that AdSense is idle before the CMP resolves consent. After decline, confirm the outgoing request uses the CMP's restricted TC signal and that eligible Limited Ads introduce no optional storage. Check Canada and other supported regions, including the EEA, UK, Switzerland, and US. Inspect cookies, browser storage, and actual requests. Slot fill varies with inventory. Verify that changing advertising consent leaves analytics and saved review codes available.
+
+Advertising requests can start again after a completed advertising decision. When the CMP changes that decision after ads have loaded, the app reloads into the saved preference to reset the old ad context.
 
 ## Contributing
 

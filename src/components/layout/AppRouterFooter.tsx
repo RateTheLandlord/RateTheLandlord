@@ -5,10 +5,12 @@ import { Link } from '@/i18n/navigation'
 import { socialLinks } from '@/components/layout/Links'
 import Github from '@/components/svg/social/Github'
 import { useCookieSettings } from '@/components/postHog/PHProvider'
+import { useAdsenseConsent } from '@/components/adsense/AdsenseConsent'
 
 export default function AppRouterFooter() {
 	const t = useTranslations('layout.footer')
 	const cookieSettings = useCookieSettings()
+	const { openAdvertisingSettings } = useAdsenseConsent()
 	const year = new Date().getFullYear()
 
 	return (
@@ -20,6 +22,11 @@ export default function AppRouterFooter() {
 					{cookieSettings && (
 						<button type='button' onClick={cookieSettings.show}>
 							{t('cookies')}
+						</button>
+					)}
+					{openAdvertisingSettings && (
+						<button type='button' onClick={openAdvertisingSettings}>
+							{t('advertising-settings')}
 						</button>
 					)}
 					<div className='flex flex-wrap gap-2'>

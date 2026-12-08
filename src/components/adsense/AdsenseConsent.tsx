@@ -1,0 +1,194 @@
+'use client'
+
+import Script from 'next/script'
+import {
+	createContext,
+	useContext,
+	useEffect,
+	useRef,
+	useState,
+	type ReactNode,
+} from 'react'
+
+const GOOGLE_VENDOR_ID = 755
+const PUBLISHER_ID = 'ca-pub-1233437669445756'
+const CMP_SCRIPT = 'https://consent.cookiebot.com/uc.js'
+type AdMode = 'limited' | 'storage'
+
+type TcfData = {
+	cmpStatus?: string
+	eventStatus?: string
+	gdprApplies?: boolean
+	tcString?: string
+	listenerId?: number
+	purpose?: { consents?: Record<number, boolean> }
+	vendor?: { consents?: Record<number, boolean> }
+}
+
+type ConsentWindow = Window & {
+	Cookiebot?: {
+		hasResponse: boolean
+		consent: { marketing: boolean }
+		renew: () => void
+	}
+	__tcfapi?: (
+		command: 'addEventListener' | 'removeEventListener',
+		version: 2,
+		callback: (data: TcfData | undefined, success: boolean) => void,
+		listenerId?: number,
+	) => void
+}
+
+const AdsenseConsentContext = createContext({
+	canRequestAds: false,
+	openAdvertisingSettings: undefined as (() => void) | undefined,
+})
+
+export const useAdsenseConsent = () => useContext(AdsenseConsentContext)
+
+function resolveAdMode(data: TcfData, marketing: boolean): AdMode | null {
+	if (!data.gdprApplies || !data.tcString || data.cmpStatus !== 'loaded')
+		return null
+	if (
+		data.eventStatus !== 'tcloaded' &&
+		data.eventStatus !== 'useractioncomplete'
+	)
+		return null
+	const purpose = data.purpose?.consents
+	const vendor = data.vendor?.consents
+	if (!purpose || !vendor) return null
+	// AdSense uses the TC string to select an eligible mode. Never request ads
+	// if the marketing choice and a storage permission in that string disagree.
+	if (purpose[1] && vendor[GOOGLE_VENDOR_ID])
+		return marketing ? 'storage' : null
+	return 'limited'
+}
+
+function removeFirstPartyAdCookies() {
+	const labels = window.location.hostname.split('.')
+	for (const name of ['__gads', '__gpi', '__eoi']) {
+		const expired = `${name}=; Max-Age=0; Path=/`
+		document.cookie = expired
+		for (let index = 0; index < labels.length - 1; index++) {
+			document.cookie = `${expired}; Domain=${labels.slice(index).join('.')}`
+		}
+	}
+}
+
+export function AdsenseConsent({
+	children,
+	domainGroupId,
+	locale,
+}: {
+	children: ReactNode
+	domainGroupId?: string
+	locale: string
+}) {
+	const [mode, setMode] = useState<AdMode | null>(null)
+	const [settingsReady, setSettingsReady] = useState(false)
+	const [scriptReady, setScriptReady] = useState(false)
+	const [cmpLoaded, setCmpLoaded] = useState(false)
+	const lastSignal = useRef<string | null>(null)
+	const configReady = /^[\da-f]{8}(?:-[\da-f]{4}){3}-[\da-f]{12}$/i.test(
+		domainGroupId ?? '',
+	)
+
+	useEffect(() => {
+		if (!configReady || !cmpLoaded) return
+		const browser = window as ConsentWindow
+		let currentApi: ConsentWindow['__tcfapi']
+		let listenerId: number | undefined
+		let active = true
+		let lastData: TcfData | undefined
+
+		const syncConsent = () => {
+			if (!active) return
+			const cmp = browser.Cookiebot
+			setSettingsReady(typeof cmp?.renew === 'function')
+			const next =
+				cmp?.hasResponse && lastData
+					? resolveAdMode(lastData, cmp.consent.marketing)
+					: null
+			if (next === 'limited') removeFirstPartyAdCookies()
+			const signal = next ? lastData?.tcString : null
+			if (
+				lastData?.eventStatus === 'useractioncomplete' &&
+				lastSignal.current &&
+				lastSignal.current !== signal
+			) {
+				setMode(null)
+				window.location.reload()
+				return
+			}
+			if (signal) lastSignal.current = signal
+			setMode(next)
+		}
+		const subscribe = () => {
+			const api = browser.__tcfapi
+			if (api && api !== currentApi) {
+				if (currentApi && listenerId !== undefined) {
+					currentApi('removeEventListener', 2, () => {}, listenerId)
+				}
+				currentApi = api
+				listenerId = undefined
+				api('addEventListener', 2, (data, success) => {
+					if (!active || currentApi !== api) return
+					listenerId = data?.listenerId ?? listenerId
+					lastData = success ? data : undefined
+					syncConsent()
+				})
+			}
+			syncConsent()
+		}
+		const pause = () => {
+			lastData = undefined
+			setMode(null)
+		}
+		window.addEventListener('CookiebotOnConsentReady', subscribe)
+		window.addEventListener('CookiebotOnDialogDisplay', pause)
+		subscribe()
+		return () => {
+			active = false
+			window.removeEventListener('CookiebotOnConsentReady', subscribe)
+			window.removeEventListener('CookiebotOnDialogDisplay', pause)
+			if (currentApi && listenerId !== undefined) {
+				currentApi('removeEventListener', 2, () => {}, listenerId)
+			}
+		}
+	}, [cmpLoaded, configReady])
+
+	function openAdvertisingSettings() {
+		setMode(null)
+		;(window as ConsentWindow).Cookiebot?.renew()
+	}
+
+	return (
+		<AdsenseConsentContext.Provider
+			value={{
+				canRequestAds: configReady && mode !== null && scriptReady,
+				openAdvertisingSettings: settingsReady
+					? openAdvertisingSettings
+					: undefined,
+			}}
+		>
+			{configReady && (
+				<Script
+					id='Cookiebot'
+					src={CMP_SCRIPT}
+					data-cbid={domainGroupId}
+					data-framework='TCF'
+					data-culture={locale === 'fr-CA' ? 'FR' : 'EN'}
+					onReady={() => setCmpLoaded(true)}
+				/>
+			)}
+			{configReady && mode && (
+				<Script
+					src={`https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${PUBLISHER_ID}`}
+					crossOrigin='anonymous'
+					onReady={() => setScriptReady(true)}
+				/>
+			)}
+			{children}
+		</AdsenseConsentContext.Provider>
+	)
+}

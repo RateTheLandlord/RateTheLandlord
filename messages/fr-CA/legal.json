@@ -51,10 +51,9 @@
 			"advertising": {
 				"heading": "8. Services publicitaires",
 				"paragraphs": [
-					"Nous utilisons Google Ads sur notre site Web pour afficher des publicités. Google Ads peut utiliser des témoins et d’autres technologies de suivi pour recueillir des renseignements sur vos visites sur ce site et sur d’autres sites Web, afin de vous présenter des publicités ciblées pour des biens et services susceptibles de vous intéresser.",
-					"Les renseignements recueillis par Google Ads peuvent comprendre votre adresse IP, le type de navigateur, des renseignements sur votre appareil et vos interactions avec le contenu publicitaire. Ils servent à personnaliser les publicités qui vous sont présentées et à mesurer l’efficacité des campagnes publicitaires.",
-					"En utilisant notre site Web, vous consentez au traitement de vos données par Google Ads de la manière et aux fins décrites ci-dessus.",
-					"Votre utilisation de Google Ads est assujettie à la politique de confidentialité et aux conditions d’utilisation de Google, qui régissent la collecte et l’utilisation des données par Google dans le cadre de ses services publicitaires."
+					"Nous utilisons Google AdSense pour afficher des publicités. Cookiebot enregistre votre choix publicitaire et le communique à Google. Google peut traiter des renseignements comme votre adresse IP et des renseignements sur votre navigateur pour diffuser des publicités.",
+					"Les témoins publicitaires facultatifs et le stockage associé dans votre navigateur nécessitent votre autorisation. Si vous refusez, Google peut quand même afficher des annonces limitées admissibles sans stockage publicitaire facultatif. Certains espaces publicitaires peuvent rester vides.",
+					"Vous pouvez consulter ou modifier votre choix dans les Paramètres publicitaires, au bas de la page. Les services d’analyse ont leurs propres Paramètres des témoins."
 				]
 			},
 			"gdpr": {
