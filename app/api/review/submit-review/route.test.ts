@@ -1,10 +1,14 @@
 import { verifyToken } from '@/lib/captcha/verifyToken'
 import { submitReview } from '@/lib/review/mutations/createReview'
+import { checkRouteRateLimit } from '@/lib/rateLimiting/checkRouteRateLimit'
 import { POST } from './route'
 
 jest.mock('@/lib/captcha/verifyToken', () => ({ verifyToken: jest.fn() }))
 jest.mock('@/lib/review/mutations/createReview', () => ({
 	submitReview: jest.fn(),
+}))
+jest.mock('@/lib/rateLimiting/checkRouteRateLimit', () => ({
+	checkRouteRateLimit: jest.fn(),
 }))
 
 const review = {
@@ -33,6 +37,21 @@ function submit(body: unknown) {
 beforeEach(() => {
 	jest.resetAllMocks()
 	jest.mocked(verifyToken).mockResolvedValue(true)
+	jest.mocked(checkRouteRateLimit).mockResolvedValue(null)
+})
+
+it('checks the submission budget before CAPTCHA', async () => {
+	jest
+		.mocked(checkRouteRateLimit)
+		.mockResolvedValue(new Response(null, { status: 429 }))
+
+	expect((await submit(review)).status).toBe(429)
+	expect(checkRouteRateLimit).toHaveBeenCalledWith(
+		expect.any(Request),
+		'submit-review',
+	)
+	expect(verifyToken).not.toHaveBeenCalled()
+	expect(submitReview).not.toHaveBeenCalled()
 })
 
 it.each([

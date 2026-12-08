@@ -1,18 +1,16 @@
 import { verifyToken } from '@/lib/captcha/verifyToken'
 import { reportReview } from '@/lib/review/mutations/reportReview'
 import { handleCorsPreflight, withCors } from '@/util/routeHandlerCors'
-import { checkRouteRateLimit } from '@/util/routeHandlerRateLimit'
+import { checkRouteRateLimit } from '@/lib/rateLimiting/checkRouteRateLimit'
 import { parseJsonObject } from '@/util/parseJsonObject'
 
 export function OPTIONS(request: Request) {
-	const limited = checkRouteRateLimit(request)
-	if (limited) return limited
 	return handleCorsPreflight(request)!
 }
 
 export async function POST(request: Request) {
-	const limited = checkRouteRateLimit(request)
-	if (limited) return limited
+	const limited = await checkRouteRateLimit(request, 'report-review')
+	if (limited) return withCors(request, limited)
 
 	const body = await parseJsonObject(request)
 	if (

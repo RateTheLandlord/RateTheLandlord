@@ -33,6 +33,10 @@ export function validateRuntimeEnvironment(): void {
 	} else if (!isValidDatabaseUrl(databaseUrl)) {
 		errors.push('DATABASE_URL must be a valid PostgreSQL connection URL')
 	}
+	const rateLimitHeader = process.env.RATE_LIMIT_CLIENT_IP_HEADER?.trim()
+	if (rateLimitHeader && !/^[!#$%&'*+.^_`|~\w-]+$/.test(rateLimitHeader)) {
+		errors.push('RATE_LIMIT_CLIENT_IP_HEADER must be a valid HTTP header name')
+	}
 
 	const isProduction = process.env.NODE_ENV === 'production'
 	const auth0IsConfigured = auth0Variables.some((name) =>

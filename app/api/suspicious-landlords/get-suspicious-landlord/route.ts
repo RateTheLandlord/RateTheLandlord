@@ -1,8 +1,8 @@
 import { getOneSuspiciousLandlord } from '@/lib/suspiciousLandlords/suspiciousLandlords'
-import { checkRouteRateLimit } from '@/util/routeHandlerRateLimit'
+import { checkRouteRateLimit } from '@/lib/rateLimiting/checkRouteRateLimit'
 
 export async function GET(request: Request) {
-	const limited = checkRouteRateLimit(request)
+	const limited = await checkRouteRateLimit(request, 'browse')
 	if (limited) return limited
 
 	const url = new URL(request.url)
