@@ -13,7 +13,7 @@
 			"cookies": {
 				"heading": "2. Témoins et technologies de suivi",
 				"paragraphs": [
-					"Notre site Web recueille des renseignements sur les personnes qui le visitent uniquement au moyen des témoins (cookies) et des autres technologies de suivi utilisés par les services décrits ci-dessous, soit notre service d’analyse PostHog, Google reCAPTCHA et Google Ads."
+					"Notre site Web recueille des renseignements sur les personnes qui le visitent uniquement au moyen des témoins (cookies) et des autres technologies de suivi utilisés par les services décrits ci-dessous, soit notre service d’analyse PostHog, Google reCAPTCHA et Google Ads. Nous enregistrons votre préférence en matière d’analyse pour mémoriser votre choix. Vous pouvez la modifier à tout moment dans les Paramètres des témoins, au bas de la page. Le stockage essentiel prend en charge des fonctions comme la connexion et la sauvegarde des codes d’avis."
 				]
 			},
 			"sharing": {
@@ -35,10 +35,9 @@
 			"analytics": {
 				"heading": "6. Services d’analyse",
 				"paragraphs": [
-					"Nous utilisons un service d’analyse tiers, PostHog, pour comprendre comment les personnes qui visitent notre site Web interagissent avec celui-ci. Ce service recueille des renseignements tels que votre adresse IP, le type de navigateur, des renseignements sur votre appareil et vos habitudes d’utilisation.",
-					"Les renseignements produits par ce service servent à analyser les tendances, à suivre les déplacements sur le site Web et à recueillir des données démographiques sur les personnes qui l’utilisent. Ils nous aident à améliorer le site et à adapter son contenu à leurs besoins.",
-					"Nous utilisons PostHog sur notre site Web pour recueillir et analyser des données sur les interactions et les comportements des utilisateurs. PostHog recueille des renseignements tels que votre adresse IP, le type de navigateur, des renseignements sur votre appareil et vos interactions avec le site. Les renseignements recueillis servent à analyser les tendances, à suivre les déplacements sur le site et à obtenir des données démographiques sur les utilisateurs. Ils nous aident à améliorer le site et à adapter son contenu aux besoins de ses utilisateurs. PostHog peut utiliser des témoins ou d’autres technologies de suivi pour recueillir et conserver ces renseignements. En utilisant notre site Web, vous consentez au traitement de vos données par PostHog de la manière et aux fins décrites ci-dessus. Votre utilisation de PostHog est assujettie à sa politique de confidentialité et à ses conditions d’utilisation, qui régissent la collecte et l’utilisation des données par PostHog dans le cadre de ses services d’analyse.",
-					"En utilisant notre site Web, vous consentez au traitement de vos données par PostHog de la manière et aux fins décrites ci-dessus."
+					"Nous utilisons PostHog pour compter les visites et comprendre comment les gens utilisent le site. Nous transmettons les catégories de pages et des renseignements de base sur les interactions, comme le nombre de résultats de recherche. PostHog peut traiter votre adresse IP et des renseignements sur votre navigateur pour produire ces mesures.",
+					"Si vous autorisez les témoins d’analyse, PostHog utilise un témoin et le stockage du navigateur pour reconnaître les visites. Si vous refusez, PostHog mesure les visites sans conserver d’identifiant d’analyse dans votre navigateur et utilise un identifiant généré côté serveur pour produire des statistiques globales. Nous désactivons l’enregistrement des sessions et la création de profils individuels.",
+					"Vous pouvez modifier votre choix dans les Paramètres des témoins, au bas de la page. Si vous refusez après avoir autorisé les témoins d’analyse, les données de suivi de PostHog sont effacées du stockage de votre navigateur."
 				]
 			},
 			"botDetection": {

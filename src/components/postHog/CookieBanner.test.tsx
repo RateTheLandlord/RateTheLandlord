@@ -1,52 +1,40 @@
-/**
- * @jest-environment jsdom
- */
-import React from 'react'
-import { render, screen } from '@/test-utils'
-import '@testing-library/jest-dom'
-import Banner from './CookieBanner'
-import { usePostHog } from 'posthog-js/react'
-import { axe, toHaveNoViolations } from 'jest-axe'
-expect.extend(toHaveNoViolations)
+/** @jest-environment jsdom */
+import { render, screen, fireEvent } from '@/test-utils'
+import { axe } from 'jest-axe'
+import CookieBanner from './CookieBanner'
+import { useCookieSettings } from './PHProvider'
 
-jest.mock('posthog-js/react', () => ({
-	usePostHog: jest.fn(),
-}))
+jest.mock('./PHProvider', () => ({ useCookieSettings: jest.fn() }))
 
-describe('Banner', () => {
-	const getItemMock = jest.spyOn(Storage.prototype, 'getItem')
+const settings = {
+	open: true,
+	show: jest.fn(),
+	close: jest.fn(),
+	choose: jest.fn(),
+}
 
-	beforeEach(() => {
-		;(usePostHog as jest.Mock).mockReturnValue({
-			set_config: jest.fn(),
-		})
-	})
+beforeEach(() => {
+	jest.mocked(useCookieSettings).mockReturnValue(settings)
+})
 
-	afterEach(() => {
-		jest.clearAllMocks()
-	})
+it('shows separate choices and the localized privacy link with no a11y violations', async () => {
+	const { container } = render(
+		<CookieBanner privacyHref='/fr-CA/privacy-policy' />,
+	)
 
-	it('renders the banner when consent is undecided', () => {
-		getItemMock.mockReturnValueOnce(null)
-		render(<Banner />)
+	expect(screen.getByRole('link', { name: 'cookie.privacy' })).toHaveAttribute(
+		'href',
+		'/fr-CA/privacy-policy',
+	)
+	fireEvent.click(screen.getByRole('button', { name: 'cookie.accept' }))
+	fireEvent.click(screen.getByRole('button', { name: 'cookie.decline' }))
+	expect(settings.choose).toHaveBeenNthCalledWith(1, 'granted')
+	expect(settings.choose).toHaveBeenNthCalledWith(2, 'denied')
+	expect(await axe(container)).toHaveNoViolations()
+})
 
-		expect(screen.getByText('cookie.privacy')).toBeInTheDocument()
-		expect(screen.getByText('cookie.accept')).toBeInTheDocument()
-		expect(screen.getByText('cookie.decline')).toBeInTheDocument()
-	})
-
-	it('does not render the banner when consent is already given', () => {
-		getItemMock.mockReturnValueOnce('yes')
-		render(<Banner />)
-		expect(screen.queryByText('cookie.body-1')).not.toBeInTheDocument()
-		expect(screen.queryByText('cookie.privacy')).not.toBeInTheDocument()
-		expect(screen.queryByText('cookie.body-2')).not.toBeInTheDocument()
-		expect(screen.queryByText('cookie.accept')).not.toBeInTheDocument()
-		expect(screen.queryByText('cookie.decline')).not.toBeInTheDocument()
-	})
-	it('Should not have a11y violation', async () => {
-		const { container } = render(<Banner />)
-		const result = await axe(container)
-		expect(result).toHaveNoViolations()
-	})
+it('hides closed settings', () => {
+	jest.mocked(useCookieSettings).mockReturnValue({ ...settings, open: false })
+	render(<CookieBanner privacyHref='/privacy-policy' />)
+	expect(screen.queryByRole('region')).not.toBeInTheDocument()
 })

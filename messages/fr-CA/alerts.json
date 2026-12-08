@@ -5,10 +5,11 @@
 		"landlord-validation": "Le champ 'Propriétaire' ne peut pas être vide."
 	},
 	"cookie": {
-		"body-1": "🍪 Nous utilisons des cookies pour améliorer votre expérience de navigation et analyser le trafic du site. En cliquant sur \"Accepter\", vous consentez à l'utilisation de cookies comme indiqué dans notre politique de confidentialité. Nous ne vendons ni ne transférons vos données à des tiers. Si vous préférez refuser, seuls les cookies essentiels seront utilisés. Voir notre ",
-		"body-2": ". 🍪",
-		"privacy": "politique de confidentialité",
-		"accept": "Accepter",
-		"decline": "Déclin"
+		"title": "Témoins d’analyse",
+		"body": "Choisissez si PostHog peut utiliser des témoins d’analyse pour mesurer les visites. Si vous refusez, nous continuons à compter les visites et les interactions de base sans témoins d’analyse.",
+		"privacy": "Consultez notre politique de confidentialité",
+		"accept": "Autoriser les témoins d’analyse",
+		"decline": "Refuser les témoins d’analyse",
+		"close": "Fermer"
 	}
 }

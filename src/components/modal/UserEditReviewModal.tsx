@@ -67,10 +67,7 @@ const UserEditReviewModal = ({
 		})
 		if (!result?.success) {
 			if (result?.message === Message.INCORRECT) {
-				posthog.capture('user_code.incorrect_code_entry', {
-					landlord: selectedReview.landlord,
-					message: result.message,
-				})
+				posthog.capture('user_code.incorrect_code_entry')
 			}
 			return
 		}
@@ -79,9 +76,7 @@ const UserEditReviewModal = ({
 		void fetch(
 			`/api/force-revalidate?path=${encodeURIComponent(landlord)}`,
 		).catch(() => console.error('Revalidate Failed'))
-		posthog.capture('user_code.review_edited', {
-			landlord: selectedReview.landlord,
-		})
+		posthog.capture('user_code.review_edited')
 		onClose()
 	}
 	return (

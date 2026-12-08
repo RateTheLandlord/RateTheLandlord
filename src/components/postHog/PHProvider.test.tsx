@@ -1,89 +1,132 @@
-/**
- * @jest-environment jsdom
- */
+/** @jest-environment jsdom */
 /* eslint-disable @typescript-eslint/unbound-method */
-import React from 'react'
-import { render } from '@testing-library/react'
-import { PHProvider } from './PHProvider'
-import posthog from 'posthog-js'
-import { cookieConsentGiven } from './CookieBanner'
+import { fireEvent, render, screen } from '@testing-library/react'
 import { axe } from 'jest-axe'
+import posthog from 'posthog-js'
+import { PHProvider, useCookieSettings } from './PHProvider'
+import {
+	ANALYTICS_CHOICE_KEY,
+	filterBrowserEvent,
+	readAnalyticsChoice,
+} from './browserAnalytics'
 
 jest.mock('posthog-js', () => ({
 	init: jest.fn(),
 	capture: jest.fn(),
-	identify: jest.fn(),
-	PostHogProvider: ({ children }: { children: React.ReactNode }) => (
-		<div>{children}</div>
-	),
+	set_config: jest.fn(),
+	opt_in_capturing: jest.fn(),
+	opt_out_capturing: jest.fn(),
+	clear_opt_in_out_capturing: jest.fn(),
 }))
 
-jest.mock('./CookieBanner', () => ({
-	cookieConsentGiven: jest.fn(),
-}))
+const capture = jest.mocked(posthog.capture)
+const start = jest.mocked(posthog.init)
+const optOut = jest.mocked(posthog.opt_out_capturing)
+const configure = jest.mocked(posthog.set_config)
 
-describe('PHProvider', () => {
-	beforeEach(() => {
-		jest.clearAllMocks()
+function SettingsControls() {
+	const settings = useCookieSettings()
+	return (
+		<>
+			<button onClick={settings?.show}>Settings</button>
+			{settings?.open && (
+				<button onClick={() => settings.choose('denied')}>Decline</button>
+			)}
+		</>
+	)
+}
+
+afterEach(() => {
+	localStorage.clear()
+	history.replaceState(null, '', '/')
+	jest.restoreAllMocks()
+})
+
+it('migrates legacy preferences as analytics-only choices', () => {
+	localStorage.setItem('cookie_consent', 'yes')
+	expect(readAnalyticsChoice()).toBe('granted')
+	expect(localStorage.getItem(ANALYTICS_CHOICE_KEY)).toBe('1')
+	expect(localStorage.getItem('cookie_consent')).toBeNull()
+
+	localStorage.clear()
+	localStorage.setItem('cookie_consent', 'no')
+	expect(readAnalyticsChoice()).toBe('denied')
+	expect(localStorage.getItem(ANALYTICS_CHOICE_KEY)).toBe('0')
+})
+
+it('starts once, waits for a choice, and enters cookieless mode before capturing the decision', () => {
+	jest.replaceProperty(process, 'env', {
+		...process.env,
+		NEXT_PUBLIC_POSTHOG_KEY: 'test-posthog',
 	})
+	const { rerender } = render(
+		<PHProvider>
+			<SettingsControls />
+		</PHProvider>,
+	)
+	rerender(
+		<PHProvider>
+			<SettingsControls />
+		</PHProvider>,
+	)
+	expect(start).toHaveBeenCalledTimes(1)
+	expect(start).toHaveBeenCalledWith(
+		'test-posthog',
+		expect.objectContaining({
+			cookieless_mode: 'on_reject',
+			disable_persistence: true,
+			disable_session_recording: true,
+			person_profiles: 'never',
+		}),
+	)
+	expect(capture).not.toHaveBeenCalled()
 
-	it('should initialize posthog with correct parameters when window is defined', () => {
-		;(cookieConsentGiven as jest.Mock).mockReturnValue('yes')
-
-		render(
-			<PHProvider>
-				<div>Test</div>
-			</PHProvider>,
-		)
-
-		expect(posthog.init).toHaveBeenCalledWith(
-			process.env.NEXT_PUBLIC_POSTHOG_KEY,
-			{
-				api_host: process.env.NEXT_PUBLIC_POSTHOG_HOST,
-				capture_pageview: 'history_change',
-				person_profiles: 'always',
-				persistence: 'localStorage+cookie',
+	history.replaceState(null, '', '/fr-CA/zips/CA/ON/M4B?code=private#review')
+	fireEvent.click(screen.getByRole('button', { name: 'Decline' }))
+	expect(optOut.mock.invocationCallOrder[0]).toBeLessThan(
+		capture.mock.invocationCallOrder[0],
+	)
+	expect(capture).toHaveBeenCalledWith('cookies_declined')
+	expect(capture).toHaveBeenCalledWith('$pageview')
+	expect(
+		filterBrowserEvent({
+			uuid: 'test',
+			event: '$pageview',
+			properties: {
+				$cookieless_mode: true,
+				$referrer: 'sensitive',
+				landlord: 'name',
+				result_count: 3,
 			},
-		)
+		}),
+	).toEqual({
+		uuid: 'test',
+		event: '$pageview',
+		properties: {
+			$cookieless_mode: true,
+			$process_person_profile: false,
+			$current_url: 'http://localhost/fr-CA/zips',
+			result_count: 3,
+		},
 	})
+})
 
-	it('should initialize posthog with memory persistence when cookie consent is not given', () => {
-		;(cookieConsentGiven as jest.Mock).mockReturnValue('no')
+it('reopens settings and turns off persistence without modifying saved review codes', async () => {
+	localStorage.setItem(ANALYTICS_CHOICE_KEY, '1')
+	localStorage.setItem('rtl:42', 'saved-review-code')
+	const { container } = render(
+		<PHProvider>
+			<SettingsControls />
+		</PHProvider>,
+	)
+	expect(
+		screen.queryByRole('button', { name: 'Decline' }),
+	).not.toBeInTheDocument()
 
-		render(
-			<PHProvider>
-				<div>Test</div>
-			</PHProvider>,
-		)
-
-		expect(posthog.init).toHaveBeenCalledWith(
-			process.env.NEXT_PUBLIC_POSTHOG_KEY,
-			{
-				api_host: process.env.NEXT_PUBLIC_POSTHOG_HOST,
-				capture_pageview: 'history_change',
-				person_profiles: 'always',
-				persistence: 'memory',
-			},
-		)
-	})
-
-	it('should render children correctly', () => {
-		const { getByText } = render(
-			<PHProvider>
-				<div>Test</div>
-			</PHProvider>,
-		)
-
-		expect(getByText('Test')).toBeInTheDocument()
-	})
-
-	it('Should not have a11y violation', async () => {
-		const { container } = render(
-			<PHProvider>
-				<div>Test</div>
-			</PHProvider>,
-		)
-		const result = await axe(container)
-		expect(result).toHaveNoViolations()
-	})
+	fireEvent.click(screen.getByRole('button', { name: 'Settings' }))
+	fireEvent.click(screen.getByRole('button', { name: 'Decline' }))
+	expect(configure).toHaveBeenLastCalledWith({ disable_persistence: true })
+	expect(localStorage.getItem(ANALYTICS_CHOICE_KEY)).toBe('0')
+	expect(localStorage.getItem('rtl:42')).toBe('saved-review-code')
+	expect(await axe(container)).toHaveNoViolations()
 })

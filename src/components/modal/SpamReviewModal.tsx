@@ -11,7 +11,6 @@ type SpamReviewModalProps = {
 }
 
 function SpamReviewModal({
-	landlord,
 	detectionMethod,
 	onClose,
 }: SpamReviewModalProps) {
@@ -21,8 +20,8 @@ function SpamReviewModal({
 	useEffect(() => {
 		if (viewed.current) return
 		viewed.current = true
-		posthog.capture('spam_modal_viewed', { landlord, method: detectionMethod })
-	}, [detectionMethod, landlord])
+		posthog.capture('spam_modal_viewed', { method: detectionMethod })
+	}, [detectionMethod])
 
 	return (
 		<ModalShell title={t(`${detectionMethod}.title`)} onClose={onClose}>
