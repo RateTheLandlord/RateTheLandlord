@@ -1,4 +1,4 @@
-import React, { type JSX, type KeyboardEvent } from 'react'
+import { type JSX, type KeyboardEvent } from 'react'
 import { Options, SortOptions } from '@/util/interfaces/Interfaces'
 import SearchBar from './ui/Searchbar'
 import { useTranslations } from 'next-intl'

@@ -1,4 +1,4 @@
-import React, { Fragment, useRef, useState } from 'react'
+import { Fragment, useRef, useState } from 'react'
 import { ChevronUpDownIcon } from '@heroicons/react/24/solid'
 import {
 	Combobox,

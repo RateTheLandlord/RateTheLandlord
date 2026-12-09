@@ -2,7 +2,6 @@
  * @jest-environment jsdom
  */
 
-import React from 'react'
 import { render, screen } from '@/test-utils'
 import '@testing-library/jest-dom'
 import { axe, toHaveNoViolations } from 'jest-axe'

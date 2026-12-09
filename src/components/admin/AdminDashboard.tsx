@@ -1,6 +1,6 @@
 'use client'
 
-import React, { useState, type JSX } from 'react'
+import { useState, type JSX } from 'react'
 import { ITabs } from '@/components/admin/types/Types'
 import FlaggedReviews from '@/components/admin/sections/FlaggedReviews'
 import DeletedReviews from '@/components/admin/sections/DeletedReviews'

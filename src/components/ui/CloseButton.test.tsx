@@ -1,7 +1,6 @@
 /**
  * @jest-environment jsdom
  */
-import React from 'react'
 import { render, screen, fireEvent } from '@/test-utils'
 import CloseButton from './CloseButton'
 import { axe } from 'jest-axe'
