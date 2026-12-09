@@ -12,6 +12,9 @@ export async function register() {
 		const { scheduleReviewPurge } =
 			await import('@/lib/review/mutations/scheduleReviewPurge')
 		scheduleReviewPurge()
+		const { scheduleRateLimitCleanup } =
+			await import('@/lib/rateLimiting/scheduleCleanup')
+		scheduleRateLimitCleanup()
 	}
 }
 

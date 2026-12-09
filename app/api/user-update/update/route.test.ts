@@ -1,7 +1,8 @@
 import { userUpdateReview } from '@/lib/review/mutations/userUpdateReview'
 import { Message } from '@/lib/review/types/Responses'
 import { userDeleteReview } from '@/lib/review/mutations/userDeleteReview'
-import { checkRouteRateLimit } from '@/util/routeHandlerRateLimit'
+import { consumeRateLimit } from '@/lib/rateLimiting/store'
+import { POST as browseReviews } from '../../review/get-filter-options/route'
 import { POST as deleteReview } from '../delete/route'
 import { POST } from './route'
 
@@ -11,21 +12,53 @@ jest.mock('@/lib/review/mutations/userUpdateReview', () => ({
 jest.mock('@/lib/review/mutations/userDeleteReview', () => ({
 	userDeleteReview: jest.fn(),
 }))
+jest.mock('@/lib/rateLimiting/store', () => ({
+	consumeRateLimit: jest.fn(),
+}))
+jest.mock('@/lib/review/filters', () => ({ filterOptions: jest.fn() }))
+
+beforeEach(() => {
+	jest.mocked(consumeRateLimit).mockReset().mockResolvedValue(true)
+})
 
 it('keeps ordinary API traffic out of the review-code request budget', async () => {
 	const result = { success: true, message: Message.SUCCESS }
 	jest.mocked(userDeleteReview).mockResolvedValue(result)
+	jest
+		.mocked(consumeRateLimit)
+		.mockImplementation((scope) => Promise.resolve(scope !== 'browse'))
+	const headers = { 'x-forwarded-for': '192.0.2.10' }
+	const browseRequest = new Request(
+		'http://localhost/api/review/get-filter-options',
+		{
+			method: 'POST',
+			headers,
+		},
+	)
 	const request = new Request('http://localhost/api/user-update/delete', {
 		method: 'POST',
-		headers: { 'x-real-ip': '192.0.2.10' },
+		headers,
 		body: JSON.stringify({ id: 5, user_code: 'test-code' }),
 	})
-	expect(checkRouteRateLimit(request, 1)).toBeNull()
-	expect(checkRouteRateLimit(request, 1)?.status).toBe(429)
+	expect((await browseReviews(browseRequest)).status).toBe(429)
 
 	const response = await deleteReview(request)
 	expect(response.status).toBe(200)
 	await expect(response.json()).resolves.toEqual(result)
+	expect(consumeRateLimit).toHaveBeenNthCalledWith(
+		1,
+		'browse',
+		'192.0.2.10',
+		60,
+		60,
+	)
+	expect(consumeRateLimit).toHaveBeenNthCalledWith(
+		2,
+		'review-code',
+		'192.0.2.10',
+		20,
+		60,
+	)
 })
 
 it('lets an author save a rating-only edit with the existing review code', async () => {

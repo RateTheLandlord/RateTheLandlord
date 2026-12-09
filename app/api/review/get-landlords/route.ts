@@ -1,16 +1,14 @@
 import { getLandlords } from '@/lib/review/landlords'
 import { handleCorsPreflight, withCors } from '@/util/routeHandlerCors'
-import { checkRouteRateLimit } from '@/util/routeHandlerRateLimit'
+import { checkRouteRateLimit } from '@/lib/rateLimiting/checkRouteRateLimit'
 
 export function OPTIONS(request: Request) {
-	const limited = checkRouteRateLimit(request)
-	if (limited) return limited
 	return handleCorsPreflight(request)!
 }
 
 export async function POST(request: Request) {
-	const limited = checkRouteRateLimit(request)
-	if (limited) return limited
+	const limited = await checkRouteRateLimit(request, 'browse')
+	if (limited) return withCors(request, limited)
 
 	const landlords = await getLandlords()
 	return withCors(request, Response.json(landlords))
