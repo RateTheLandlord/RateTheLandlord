@@ -1,4 +1,3 @@
-import React from 'react'
 import { Candidate } from '../sections/MergeDuplicateLandlords'
 import { classNames } from '@/util/helpers/helperFunctions'
 import { useAppDispatch, useAppSelector } from '@/redux/hooks'

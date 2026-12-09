@@ -1,7 +1,6 @@
 /**
  * @jest-environment jsdom
  */
-import React from 'react'
 import { render } from '@testing-library/react'
 import { HouseIcon } from './HouseIcon'
 import { axe } from 'jest-axe'

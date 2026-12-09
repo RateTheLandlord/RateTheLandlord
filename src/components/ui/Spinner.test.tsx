@@ -1,7 +1,6 @@
 /**
  * @jest-environment jsdom
  */
-import React from 'react'
 import { render } from '@/test-utils'
 import Spinner from './Spinner'
 import { axe, toHaveNoViolations } from 'jest-axe'

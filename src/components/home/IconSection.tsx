@@ -1,6 +1,5 @@
 'use client'
 
-import React from 'react'
 import { useTranslations } from 'next-intl'
 import Privacy from '../svg/icons/Privacy'
 import Solidarity from '../svg/icons/Solidarity'
