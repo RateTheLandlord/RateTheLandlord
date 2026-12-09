@@ -1,17 +1,15 @@
 import { revalidatePath } from 'next/cache'
 import { routing } from '@/i18n/routing'
 import { handleCorsPreflight, withCors } from '@/util/routeHandlerCors'
-import { checkRouteRateLimit } from '@/util/routeHandlerRateLimit'
+import { checkRouteRateLimit } from '@/lib/rateLimiting/checkRouteRateLimit'
 
 export function OPTIONS(request: Request) {
-	const limited = checkRouteRateLimit(request)
-	if (limited) return limited
 	return handleCorsPreflight(request)!
 }
 
-export function GET(request: Request) {
-	const limited = checkRouteRateLimit(request)
-	if (limited) return limited
+export async function GET(request: Request) {
+	const limited = await checkRouteRateLimit(request, 'revalidate')
+	if (limited) return withCors(request, limited)
 
 	const url = new URL(request.url)
 	const landlord = url.searchParams.get('path')

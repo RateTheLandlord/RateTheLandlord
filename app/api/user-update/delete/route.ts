@@ -1,6 +1,6 @@
 import { userDeleteReview } from '@/lib/review/mutations/userDeleteReview'
 import { handleCorsPreflight, withCors } from '@/util/routeHandlerCors'
-import { checkReviewCodeRateLimit } from '@/util/routeHandlerRateLimit'
+import { checkRouteRateLimit } from '@/lib/rateLimiting/checkRouteRateLimit'
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
 	typeof value === 'object' && value !== null && !Array.isArray(value)
@@ -10,7 +10,7 @@ export function OPTIONS(request: Request) {
 }
 
 export async function POST(request: Request) {
-	const limited = checkReviewCodeRateLimit(request)
+	const limited = await checkRouteRateLimit(request, 'review-code')
 	if (limited) return withCors(request, limited)
 
 	try {

@@ -1,6 +1,6 @@
 'use client'
 
-import React, { useState, useEffect, type JSX } from 'react'
+import { useState, useEffect, type JSX } from 'react'
 import Review from './Review'
 import { useAppDispatch, useAppSelector } from '@/redux/hooks'
 import { useRouter } from '@/i18n/navigation'

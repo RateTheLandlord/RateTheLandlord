@@ -8,8 +8,8 @@ jest.mock('@/lib/auth0', () => ({
 	auth0: { getSession: () => mockGetSession() },
 }))
 jest.mock('@/lib/db', () => jest.fn())
-jest.mock('@/util/routeHandlerRateLimit', () => ({
-	checkRouteRateLimit: jest.fn(() => null),
+jest.mock('@/lib/rateLimiting/checkRouteRateLimit', () => ({
+	checkRouteRateLimit: jest.fn().mockResolvedValue(null),
 }))
 
 const mockGetSession = jest.fn<Promise<SessionData | null>, []>()

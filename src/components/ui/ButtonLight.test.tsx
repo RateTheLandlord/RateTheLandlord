@@ -2,7 +2,6 @@
  * @jest-environment jsdom
  */
 
-import React from 'react'
 import { render, fireEvent } from '@/test-utils'
 import ButtonLight from './ButtonLight'
 import { axe } from 'jest-axe'

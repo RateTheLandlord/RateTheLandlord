@@ -1,9 +1,9 @@
 import type { ZipQuery } from '@/lib/review/types/Queries'
 import { getZipInfo } from '@/lib/review/zip'
-import { checkRouteRateLimit } from '@/util/routeHandlerRateLimit'
+import { checkRouteRateLimit } from '@/lib/rateLimiting/checkRouteRateLimit'
 
 export async function POST(request: Request) {
-	const limited = checkRouteRateLimit(request)
+	const limited = await checkRouteRateLimit(request, 'browse')
 	if (limited) return limited
 
 	const queryParams =

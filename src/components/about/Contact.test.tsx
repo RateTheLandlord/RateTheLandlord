@@ -1,7 +1,6 @@
 /**
  * @jest-environment jsdom
  */
-import React from 'react'
 import { render, screen } from '@/test-utils'
 import Contact from './Contact'
 import { axe, toHaveNoViolations } from 'jest-axe'

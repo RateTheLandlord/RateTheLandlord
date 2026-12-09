@@ -1,7 +1,6 @@
 /**
  * @jest-environment jsdom
  */
-import React from 'react'
 import { render, screen } from '@/test-utils'
 import { axe, toHaveNoViolations } from 'jest-axe'
 import CatAverages from './CatAverages'
