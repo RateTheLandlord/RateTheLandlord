@@ -39,10 +39,7 @@ const UserRemoveReviewModal = ({
 		if (!result?.success) {
 			if (result?.message === Message.INCORRECT) {
 				setUserCode('')
-				posthog.capture('user_code.incorrect_code_entry', {
-					landlord: selectedReview.landlord,
-					message: result.message,
-				})
+				posthog.capture('user_code.incorrect_code_entry')
 			}
 			return
 		}
@@ -55,9 +52,7 @@ const UserRemoveReviewModal = ({
 			})
 			.catch((error) => console.error(error))
 		toast.success('Success!')
-		posthog.capture('user_code.review_deleted', {
-			landlord: selectedReview.landlord,
-		})
+		posthog.capture('user_code.review_deleted')
 		onClose()
 	}
 

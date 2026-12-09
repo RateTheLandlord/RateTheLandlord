@@ -29,7 +29,6 @@ const Hero = ({ countryFilter, stateFilter }: IProps) => {
 		if (selectedCountry && selectedState) {
 			posthog.capture('reviews_location_selected', {
 				country: selectedCountry.value,
-				state: selectedState.value,
 				source: countryFilter && stateFilter ? 'change' : 'initial',
 			})
 			dispatch(

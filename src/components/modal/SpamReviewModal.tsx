@@ -10,19 +10,15 @@ type SpamReviewModalProps = {
 	onClose: () => void
 }
 
-function SpamReviewModal({
-	landlord,
-	detectionMethod,
-	onClose,
-}: SpamReviewModalProps) {
+function SpamReviewModal({ detectionMethod, onClose }: SpamReviewModalProps) {
 	const t = useTranslations('createreview')
 	const viewed = useRef(false)
 
 	useEffect(() => {
 		if (viewed.current) return
 		viewed.current = true
-		posthog.capture('spam_modal_viewed', { landlord, method: detectionMethod })
-	}, [detectionMethod, landlord])
+		posthog.capture('spam_modal_viewed', { method: detectionMethod })
+	}, [detectionMethod])
 
 	return (
 		<ModalShell title={t(`${detectionMethod}.title`)} onClose={onClose}>

@@ -71,10 +71,6 @@ function ReviewForm(): JSX.Element {
 	) => {
 		posthog.capture('spam_review_detected', {
 			method: detectionMethod,
-			landlord,
-			state: province,
-			country,
-			city,
 		})
 
 		openModal('spamReview', {
@@ -143,12 +139,7 @@ function ReviewForm(): JSX.Element {
 			return
 		}
 
-		posthog.capture('create_review_submission_attempted', {
-			landlord,
-			country,
-			state: province,
-			city,
-		})
+		posthog.capture('create_review_submission_attempted')
 
 		setLoading(true)
 
@@ -156,7 +147,6 @@ function ReviewForm(): JSX.Element {
 	}
 
 	const submitReview = async () => {
-		const location = { landlord, country, state: province, city }
 		let stage: 'recaptcha' | 'submission' = 'recaptcha'
 		let statusCode: number | undefined
 		let data: ReviewResponseStatus
@@ -199,7 +189,6 @@ function ReviewForm(): JSX.Element {
 			data = (await result.json()) as ReviewResponseStatus
 		} catch {
 			posthog.capture('create_review_submission_failed', {
-				...location,
 				stage,
 				status_code: statusCode,
 			})
@@ -214,7 +203,7 @@ function ReviewForm(): JSX.Element {
 			return
 		}
 
-		posthog.capture('create_review_submission_succeeded', location)
+		posthog.capture('create_review_submission_succeeded')
 		openModal('copyUserCode', { code: data.user_code })
 		try {
 			setUserKeyStorage(data.user_code, data.review_id)

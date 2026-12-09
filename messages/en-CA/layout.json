@@ -3,7 +3,8 @@
 		"footer": {
 			"copy": "Rate The Landlord Inc. All Rights Reserved.",
 			"terms": "Terms and Conditions",
-			"privacy": "Privacy Policy"
+			"privacy": "Privacy Policy",
+			"cookies": "Cookie settings"
 		},
 		"not-found": {
 			"title": "Page not found",
