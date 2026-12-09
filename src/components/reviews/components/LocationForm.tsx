@@ -1,4 +1,3 @@
-import React from 'react'
 import { Options } from '@/util/interfaces/Interfaces'
 import { useTranslations } from 'next-intl'
 import ComboBox from '../ui/LocationCombobox'

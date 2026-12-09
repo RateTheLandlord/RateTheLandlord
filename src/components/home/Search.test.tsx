@@ -2,7 +2,6 @@
  * @jest-environment jsdom
  */
 
-import React from 'react'
 import '@testing-library/jest-dom'
 import { useRouter } from '@/i18n/navigation'
 import { useAppDispatch } from '@/redux/hooks'
