@@ -2,11 +2,7 @@ import { verifyToken } from '@/lib/captcha/verifyToken'
 import { submitReview } from '@/lib/review/mutations/createReview'
 import { parseReviewSubmission } from '@/lib/review/submission'
 import { parseJsonObject } from '@/util/parseJsonObject'
-import { checkRouteRateLimit } from '@/util/routeHandlerRateLimit'
-
-const isProduction = process.env.NEXT_PUBLIC_ENVIRONMENT === 'production'
-const rateLimit = isProduction ? 2 : 1000
-const rateLimitWindow = 604800000
+import { checkRouteRateLimit } from '@/lib/rateLimiting/checkRouteRateLimit'
 
 function methodNotAllowed() {
 	return Response.json(
@@ -36,12 +32,7 @@ export function OPTIONS() {
 }
 
 export async function POST(request: Request) {
-	const limited = checkRouteRateLimit(
-		request,
-		rateLimit,
-		rateLimitWindow,
-		'submit-review',
-	)
+	const limited = await checkRouteRateLimit(request, 'submit-review')
 	if (limited) return limited
 
 	const body = await parseJsonObject(request)

@@ -188,6 +188,7 @@ Copy `.env.example` for local development. The server checks `DATABASE_URL` on s
 | `PORT` | Application server port |
 | `ORIGIN_URL` | Origin allowed by the routes that set CORS headers |
 | `DATABASE_URL` | PostgreSQL connection string |
+| `RATE_LIMIT_CLIENT_IP_HEADER` | Optional override for the request header overwritten by the trusted reverse proxy. Production-mode servers default to `x-rtl-client-ip`. |
 | `AUTH0_DOMAIN` | Auth0 tenant domain, such as `example.us.auth0.com` |
 | `AUTH0_CLIENT_ID` | Auth0 application client ID |
 | `AUTH0_CLIENT_SECRET` | Auth0 application client secret |
@@ -397,6 +398,24 @@ The Dockerfile includes the standalone output, static assets, public assets, loc
 The production-mode Node.js server schedules the review purge at startup. Reviews due for deletion are purged daily at midnight in the server's time zone. `GET /api/cron` remains available for health checks.
 
 A push to `develop` publishes the `dev` image and dispatches the E2E monitoring workflow. A stable GitHub release runs the E2E release gate before publishing the production image. These workflows publish images. Apply database migrations and configure runtime credentials in the hosting environment separately.
+
+### Shared API rate limits
+
+Before rolling out the rate limiter to staging or production, configure the trusted reverse proxy to overwrite `X-RTL-Client-IP` with one verified client IP address. If the proxy already overwrites another single-address header, set `RATE_LIMIT_CLIENT_IP_HEADER` to that header name. Restrict origin access to the proxy so public requests can reach the app only through the hop that overwrites the header. For a CDN in front of the proxy, use the CDN's client address only after verifying the proxy connection came from that CDN. Apply the same configuration when testing a production-mode Docker image locally. Local `bun run dev` defaults to Next.js's `X-Forwarded-For` header and uses loopback for direct requests without that header.
+
+Apply `019-api-rate-limits.ts` with the [database migration command](#database) before restarting the app. Point all replicas at the same writable PostgreSQL database. The runtime database role needs `SELECT`, `INSERT`, `UPDATE`, and `DELETE` on `api_rate_limit`. Deploy and verify staging before rolling out to production. An application rollback can leave the additive table and index in place.
+
+| Budget | Requests per client IP |
+| --- | --- |
+| Browsing and read APIs | 60 per minute |
+| Review submission | 2 per seven days in production and 1,000 per seven days in development builds |
+| Review reports | 10 per minute |
+| Review-code edits and removals | 20 per minute, shared by both actions |
+| Revalidation | 20 per minute |
+
+Each window starts with its first request. CORS preflights run without using a budget. PostgreSQL updates counters atomically, and exhausted budgets return `429`. The server treats expired counters as fresh immediately and deletes expired rows in batches every five minutes. Counter rows hold the client IP, scope, request count, and expiration time.
+
+If the rate-limit check cannot get a verified client IP or reach the counter store, browsing can proceed to the route's normal data read. Submission, reporting, review-code actions, and revalidation return `503` until the check is available. Test the ingress configuration and shared state using both replicas when validating the rollout.
 
 ### Advertising consent rollout
 

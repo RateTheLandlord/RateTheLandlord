@@ -1,4 +1,4 @@
-import React, { useState } from 'react'
+import { useState } from 'react'
 import RatingStars from '@/components/ui/RatingStars'
 import posthog from 'posthog-js'
 import { AnalyticsResponse } from '@/lib/analytics/types'

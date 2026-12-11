@@ -1,7 +1,6 @@
 /**
  * @jest-environment jsdom
  */
-import React from 'react'
 import { RenderResult } from '@/test-utils'
 import Contributing from './Contributing'
 import { axe, toHaveNoViolations } from 'jest-axe'

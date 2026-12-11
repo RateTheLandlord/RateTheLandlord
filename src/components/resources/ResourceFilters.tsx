@@ -1,4 +1,4 @@
-import React, { type JSX } from 'react'
+import { type JSX } from 'react'
 import { Options, SortOptions } from '@/util/interfaces/Interfaces'
 import SelectList from '@/components/reviews/ui/SelectList'
 import SearchBar from '@/components/reviews/ui/Searchbar'

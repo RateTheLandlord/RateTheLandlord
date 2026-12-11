@@ -6,7 +6,7 @@ Rate The Landlord is a single full-stack Next.js application using the App Route
 
 - `app/`: Next.js App Router layouts and page entry points. Localized pages live under `app/[locale]/` and share its locale-aware layout and providers.
 - `proxy.ts` combines the Auth0 SDK request handler with next-intl locale routing. Auth0 handles `/auth/*` and the localized pages and API routes read the session server-side.
-- `instrumentation.ts` validates runtime configuration at startup and logs errors captured by Next.js as JSON. It also starts the daily review purge on the production-mode Node.js server.
+- `instrumentation.ts` validates runtime configuration at startup and logs errors captured by Next.js as JSON. It also schedules the review purge and expired API rate-limit cleanup on the production-mode Node.js server.
 - `src/`: Application source code. Runtime application modules belong here rather than in new root-level source directories.
 - `migrations/`: Ordered database schema/data migrations. Keep these at the root so database tooling and operational workflows can find them consistently.
 - `messages/` contains the locale dictionaries that the localized layout reads from disk. Standalone deployments need these files under the server's working directory.

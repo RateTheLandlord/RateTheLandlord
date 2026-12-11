@@ -1,7 +1,6 @@
 /**
  * @jest-environment jsdom
  */
-import React from 'react'
 import { render, screen } from '@/test-utils'
 import englishAbout from '@/messages/en-CA/about.json'
 import frenchAbout from '@/messages/fr-CA/about.json'
