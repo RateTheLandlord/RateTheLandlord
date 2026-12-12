@@ -26,10 +26,16 @@ it('shows separate choices and the localized privacy link with no a11y violation
 		'href',
 		'/fr-CA/privacy-policy',
 	)
-	fireEvent.click(screen.getByRole('button', { name: 'cookie.accept' }))
-	fireEvent.click(screen.getByRole('button', { name: 'cookie.decline' }))
+	const accept = screen.getByRole('button', { name: 'cookie.accept' })
+	const decline = screen.getByRole('button', { name: 'cookie.decline' })
+	const close = screen.getByRole('button', { name: 'cookie.close' })
+	for (const button of [accept, decline, close]) {
+		expect(button).toHaveAttribute('type', 'button')
+		fireEvent.click(button)
+	}
 	expect(settings.choose).toHaveBeenNthCalledWith(1, 'granted')
 	expect(settings.choose).toHaveBeenNthCalledWith(2, 'denied')
+	expect(settings.close).toHaveBeenCalledTimes(1)
 	expect(await axe(container)).toHaveNoViolations()
 })
 

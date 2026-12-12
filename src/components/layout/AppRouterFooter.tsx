@@ -6,6 +6,7 @@ import { socialLinks } from '@/components/layout/Links'
 import Github from '@/components/svg/social/Github'
 import { useCookieSettings } from '@/components/postHog/PHProvider'
 import { useAdsenseConsent } from '@/components/adsense/AdsenseConsent'
+import ButtonLight from '@/components/ui/ButtonLight'
 
 export default function AppRouterFooter() {
 	const t = useTranslations('layout.footer')
@@ -20,14 +21,22 @@ export default function AppRouterFooter() {
 					<Link href='/terms-and-conditions'>{t('terms')}</Link>
 					<Link href='/privacy-policy'>{t('privacy')}</Link>
 					{cookieSettings && (
-						<button type='button' onClick={cookieSettings.show}>
+						<ButtonLight
+							type='button'
+							variant='text'
+							onClick={cookieSettings.show}
+						>
 							{t('cookies')}
-						</button>
+						</ButtonLight>
 					)}
 					{openAdvertisingSettings && (
-						<button type='button' onClick={openAdvertisingSettings}>
+						<ButtonLight
+							type='button'
+							variant='text'
+							onClick={openAdvertisingSettings}
+						>
 							{t('advertising-settings')}
-						</button>
+						</ButtonLight>
 					)}
 					<div className='flex flex-wrap gap-2'>
 						{socialLinks.map((item) => (

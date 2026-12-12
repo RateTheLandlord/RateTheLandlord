@@ -2,6 +2,7 @@
 
 import Link from 'next/link'
 import { useTranslations } from 'next-intl'
+import ButtonLight from '@/components/ui/ButtonLight'
 import { useCookieSettings } from './PHProvider'
 
 export default function CookieBanner({ privacyHref }: { privacyHref: string }) {
@@ -23,27 +24,20 @@ export default function CookieBanner({ privacyHref }: { privacyHref: string }) {
 					</Link>
 				</p>
 				<div className='mt-4 flex flex-wrap items-center gap-3'>
-					<button
-						type='button'
-						className='rounded-md border border-gray-700 px-3 py-2 text-sm font-medium text-gray-900'
-						onClick={() => settings.choose('granted')}
-					>
+					<ButtonLight type='button' onClick={() => settings.choose('granted')}>
 						{t('accept')}
-					</button>
-					<button
-						type='button'
-						className='rounded-md border border-gray-700 px-3 py-2 text-sm font-medium text-gray-900'
-						onClick={() => settings.choose('denied')}
-					>
+					</ButtonLight>
+					<ButtonLight type='button' onClick={() => settings.choose('denied')}>
 						{t('decline')}
-					</button>
-					<button
+					</ButtonLight>
+					<ButtonLight
 						type='button'
+						variant='text'
 						className='px-3 py-2 text-sm text-gray-700 underline'
 						onClick={settings.close}
 					>
 						{t('close')}
-					</button>
+					</ButtonLight>
 				</div>
 			</section>
 		</div>
