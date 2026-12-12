@@ -25,21 +25,21 @@ export default function CookieBanner({ privacyHref }: { privacyHref: string }) {
 				<div className='mt-4 flex flex-wrap items-center gap-3'>
 					<button
 						type='button'
-						className='rounded-md border border-gray-700 px-3 py-2 text-sm font-medium text-gray-900'
+						className='cursor-pointer rounded-md border border-gray-700 px-3 py-2 text-sm font-medium text-gray-900'
 						onClick={() => settings.choose('granted')}
 					>
 						{t('accept')}
 					</button>
 					<button
 						type='button'
-						className='rounded-md border border-gray-700 px-3 py-2 text-sm font-medium text-gray-900'
+						className='cursor-pointer rounded-md border border-gray-700 px-3 py-2 text-sm font-medium text-gray-900'
 						onClick={() => settings.choose('denied')}
 					>
 						{t('decline')}
 					</button>
 					<button
 						type='button'
-						className='px-3 py-2 text-sm text-gray-700 underline'
+						className='cursor-pointer px-3 py-2 text-sm text-gray-700 underline'
 						onClick={settings.close}
 					>
 						{t('close')}

@@ -20,12 +20,20 @@ export default function AppRouterFooter() {
 					<Link href='/terms-and-conditions'>{t('terms')}</Link>
 					<Link href='/privacy-policy'>{t('privacy')}</Link>
 					{cookieSettings && (
-						<button type='button' onClick={cookieSettings.show}>
+						<button
+							type='button'
+							className='cursor-pointer'
+							onClick={cookieSettings.show}
+						>
 							{t('cookies')}
 						</button>
 					)}
 					{openAdvertisingSettings && (
-						<button type='button' onClick={openAdvertisingSettings}>
+						<button
+							type='button'
+							className='cursor-pointer'
+							onClick={openAdvertisingSettings}
+						>
 							{t('advertising-settings')}
 						</button>
 					)}
