@@ -51,9 +51,9 @@
 			"advertising": {
 				"heading": "8. Services publicitaires",
 				"paragraphs": [
-					"Nous utilisons Google AdSense pour afficher des publicités. Cookiebot enregistre votre choix publicitaire et le communique à Google. Google peut traiter des renseignements comme votre adresse IP et des renseignements sur votre navigateur pour diffuser des publicités.",
+					"Nous utilisons Google AdSense pour afficher des publicités. Cookiebot enregistre vos choix en matière de témoins et communique votre choix publicitaire à Google. Google peut traiter des renseignements comme votre adresse IP et des renseignements sur votre navigateur pour diffuser des publicités.",
 					"Les témoins publicitaires facultatifs et le stockage associé dans votre navigateur nécessitent votre autorisation. Si vous refusez, Google peut quand même afficher des annonces limitées admissibles sans stockage publicitaire facultatif. Certains espaces publicitaires peuvent rester vides.",
-					"Vous pouvez consulter ou modifier votre choix dans les Paramètres publicitaires, au bas de la page. Les services d’analyse ont leurs propres Paramètres des témoins."
+					"Vous pouvez consulter ou modifier vos choix en matière de publicité et d’analyse dans les Paramètres des témoins, au bas de la page."
 				]
 			},
 			"gdpr": {
