@@ -9,6 +9,7 @@ import {
 	useState,
 	type ReactNode,
 } from 'react'
+import type { AnalyticsChoice } from '@/components/postHog/browserAnalytics'
 
 const GOOGLE_VENDOR_ID = 755
 const PUBLISHER_ID = 'ca-pub-1233437669445756'
@@ -28,7 +29,11 @@ type TcfData = {
 type ConsentWindow = Window & {
 	Cookiebot?: {
 		hasResponse: boolean
-		consent: { marketing: boolean }
+		consent: {
+			marketing: boolean
+			statistics: boolean
+			method: 'explicit' | 'implied' | null
+		}
 		renew: () => void
 	}
 	__tcfapi?: (
@@ -39,9 +44,15 @@ type ConsentWindow = Window & {
 	) => void
 }
 
-const AdsenseConsentContext = createContext({
+const AdsenseConsentContext = createContext<{
+	canRequestAds: boolean
+	cookiebotEnabled: boolean
+	analyticsChoice: AnalyticsChoice
+	openCookiebotSettings?: () => void
+}>({
 	canRequestAds: false,
-	openAdvertisingSettings: undefined as (() => void) | undefined,
+	cookiebotEnabled: false,
+	analyticsChoice: 'pending',
 })
 
 export const useAdsenseConsent = () => useContext(AdsenseConsentContext)
@@ -85,6 +96,8 @@ export function AdsenseConsent({
 	locale: string
 }) {
 	const [mode, setMode] = useState<AdMode | null>(null)
+	const [analyticsChoice, setAnalyticsChoice] =
+		useState<AnalyticsChoice>('pending')
 	const [settingsReady, setSettingsReady] = useState(false)
 	const [scriptReady, setScriptReady] = useState(false)
 	const [cmpLoaded, setCmpLoaded] = useState(false)
@@ -105,10 +118,15 @@ export function AdsenseConsent({
 			if (!active) return
 			const cmp = browser.Cookiebot
 			setSettingsReady(typeof cmp?.renew === 'function')
-			const next =
-				cmp?.hasResponse && lastData
-					? resolveAdMode(lastData, cmp.consent.marketing)
+			const consent =
+				cmp?.hasResponse && cmp.consent.method === 'explicit'
+					? cmp.consent
 					: null
+			setAnalyticsChoice(
+				consent ? (consent.statistics ? 'granted' : 'denied') : 'pending',
+			)
+			const next =
+				consent && lastData ? resolveAdMode(lastData, consent.marketing) : null
 			if (next === 'limited') removeFirstPartyAdCookies()
 			const signal = next ? lastData?.tcString : null
 			if (
@@ -157,7 +175,7 @@ export function AdsenseConsent({
 		}
 	}, [cmpLoaded, configReady])
 
-	function openAdvertisingSettings() {
+	function openCookiebotSettings() {
 		setMode(null)
 		;(window as ConsentWindow).Cookiebot?.renew()
 	}
@@ -166,9 +184,10 @@ export function AdsenseConsent({
 		<AdsenseConsentContext.Provider
 			value={{
 				canRequestAds: configReady && mode !== null && scriptReady,
-				openAdvertisingSettings: settingsReady
-					? openAdvertisingSettings
-					: undefined,
+				cookiebotEnabled: configReady,
+				analyticsChoice,
+				openCookiebotSettings:
+					configReady && settingsReady ? openCookiebotSettings : undefined,
 			}}
 		>
 			{configReady && (

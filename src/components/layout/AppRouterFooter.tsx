@@ -11,7 +11,8 @@ import ButtonLight from '@/components/ui/ButtonLight'
 export default function AppRouterFooter() {
 	const t = useTranslations('layout.footer')
 	const cookieSettings = useCookieSettings()
-	const { openAdvertisingSettings } = useAdsenseConsent()
+	const { openCookiebotSettings } = useAdsenseConsent()
+	const openCookieSettings = openCookiebotSettings ?? cookieSettings?.show
 	const year = new Date().getFullYear()
 
 	return (
@@ -20,22 +21,13 @@ export default function AppRouterFooter() {
 				<div className='flex flex-wrap items-center justify-center gap-x-6 gap-y-3 md:order-2'>
 					<Link href='/terms-and-conditions'>{t('terms')}</Link>
 					<Link href='/privacy-policy'>{t('privacy')}</Link>
-					{cookieSettings && (
+					{openCookieSettings && (
 						<ButtonLight
 							type='button'
 							variant='text'
-							onClick={cookieSettings.show}
+							onClick={openCookieSettings}
 						>
 							{t('cookies')}
-						</ButtonLight>
-					)}
-					{openAdvertisingSettings && (
-						<ButtonLight
-							type='button'
-							variant='text'
-							onClick={openAdvertisingSettings}
-						>
-							{t('advertising-settings')}
 						</ButtonLight>
 					)}
 					<div className='flex flex-wrap gap-2'>
