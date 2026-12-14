@@ -55,7 +55,7 @@
         "@types/lodash": "^4.17.28",
         "@types/mapbox-gl": "^3.5.0",
         "@types/node": "^26.6.11",
-        "@types/node-cron": "^3.0.11",
+        "@types/node-cron": "^4.6.0",
         "@types/react": "19.3.3",
         "@types/redux-mock-store": "^1.5.0",
         "@types/unidecode": "^1.1.0",
@@ -711,7 +711,7 @@
 
     "@types/node": ["@types/node@26.6.11", "", { "dependencies": { "undici-types": "~8.9.0" } }, "sha512-uUyQ2XLEz+EXh34lmS3GhKrkqn/8FU7KUiKRpk347At2bmnMVWss45yz8b4FG/tUtmV1tV/+TVkITItPROyeeQ=="],
 
-    "@types/node-cron": ["@types/node-cron@3.0.11", "", {}, "sha512-0ikrnug3/IyneSHqCBeslAhlK2aBfYek1fGo4bP4QnZPmiqSGRK+Oy7ZMisLWkesffJvQ1cqAcBnJC+8+nxIAg=="],
+    "@types/node-cron": ["@types/node-cron@4.6.0", "", { "dependencies": { "node-cron": "*" } }, "sha512-W+qhXKkYVo4sZhZ/cDDP/pkgQFNGyQ805+kTYOCz9BOoMiZphFr31gpWur6LY2BdgN9n0gDINbMyo3b102tj+A=="],
 
     "@types/react": ["@types/react@19.3.3", "", { "dependencies": { "csstype": "^3.2.2" } }, "sha512-K8uWpJc4teiuOPdiP1umjeA9rGMgVPiXuoL66fcS1QlwBT1WMqY8PORmub9FadopIs+RCW6siYEs7Lpq+vDlog=="],
 
