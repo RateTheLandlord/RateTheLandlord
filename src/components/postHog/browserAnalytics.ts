@@ -75,7 +75,7 @@ const safeProperties = new Set([
 	'tab',
 ])
 
-export function filterBrowserEvent(event: CaptureResult): CaptureResult | null {
+function filterBrowserEvent(event: CaptureResult): CaptureResult | null {
 	if (
 		choice === 'pending' ||
 		(event.event.startsWith('$') && event.event !== '$pageview')

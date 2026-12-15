@@ -4,11 +4,7 @@ import { fireEvent, render, screen } from '@testing-library/react'
 import { axe } from 'jest-axe'
 import posthog from 'posthog-js'
 import { PHProvider, useCookieSettings } from './PHProvider'
-import {
-	ANALYTICS_CHOICE_KEY,
-	filterBrowserEvent,
-	readAnalyticsChoice,
-} from './browserAnalytics'
+import { ANALYTICS_CHOICE_KEY, readAnalyticsChoice } from './browserAnalytics'
 
 jest.mock('posthog-js', () => ({
 	init: jest.fn(),
@@ -90,6 +86,10 @@ it('starts once, waits for a choice, and enters cookieless mode before capturing
 	)
 	expect(capture).toHaveBeenCalledWith('cookies_declined')
 	expect(capture).toHaveBeenCalledWith('$pageview')
+	const filterBrowserEvent = start.mock.calls[0][1]?.before_send
+	if (typeof filterBrowserEvent !== 'function') {
+		throw new Error('Expected PostHog to register a browser event filter')
+	}
 	expect(
 		filterBrowserEvent({
 			uuid: 'test',
@@ -115,7 +115,7 @@ it('starts once, waits for a choice, and enters cookieless mode before capturing
 	})
 })
 
-it('reopens settings and turns off persistence without modifying saved review codes', async () => {
+it('passes a11y checks after reopening settings and declining without losing saved review codes', async () => {
 	jest.replaceProperty(process, 'env', {
 		...process.env,
 		NEXT_PUBLIC_POSTHOG_KEY: 'test-posthog',
