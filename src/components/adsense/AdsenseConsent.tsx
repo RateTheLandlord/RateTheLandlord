@@ -14,6 +14,7 @@ import type { AnalyticsChoice } from '@/components/postHog/browserAnalytics'
 const GOOGLE_VENDOR_ID = 755
 const PUBLISHER_ID = 'ca-pub-1233437669445756'
 const CMP_SCRIPT = 'https://consent.cookiebot.com/uc.js'
+const MARKETING_SIGNAL = 'cookiebot:marketing'
 type AdMode = 'limited' | 'storage'
 
 type TcfData = {
@@ -29,6 +30,7 @@ type TcfData = {
 type ConsentWindow = Window & {
 	Cookiebot?: {
 		hasResponse: boolean
+		regulations?: { gdprApplies?: boolean }
 		consent: {
 			marketing: boolean
 			statistics: boolean
@@ -57,9 +59,20 @@ const AdsenseConsentContext = createContext<{
 
 export const useAdsenseConsent = () => useContext(AdsenseConsentContext)
 
-function resolveAdMode(data: TcfData, marketing: boolean): AdMode | null {
-	if (!data.gdprApplies || !data.tcString || data.cmpStatus !== 'loaded')
-		return null
+function resolveAdMode(
+	data: TcfData,
+	marketing: boolean,
+	cookiebotGdpr?: boolean,
+): AdMode | null {
+	if (data.cmpStatus !== 'loaded') return null
+	// Outside GDPR, Cookiebot can report cmpuishown even for a saved choice.
+	// There is no TC string to authorise Limited Ads after a decline.
+	if (data.gdprApplies === false) {
+		return cookiebotGdpr === false && marketing === true && !data.tcString
+			? 'storage'
+			: null
+	}
+	if (data.gdprApplies !== true || !data.tcString) return null
 	if (
 		data.eventStatus !== 'tcloaded' &&
 		data.eventStatus !== 'useractioncomplete'
@@ -112,6 +125,7 @@ export function AdsenseConsent({
 		let currentApi: ConsentWindow['__tcfapi']
 		let listenerId: number | undefined
 		let active = true
+		let dialogOpen = false
 		let lastData: TcfData | undefined
 
 		const syncConsent = () => {
@@ -125,15 +139,26 @@ export function AdsenseConsent({
 			setAnalyticsChoice(
 				consent ? (consent.statistics ? 'granted' : 'denied') : 'pending',
 			)
+			if (dialogOpen) return
 			const next =
-				consent && lastData ? resolveAdMode(lastData, consent.marketing) : null
-			if (next === 'limited') removeFirstPartyAdCookies()
-			const signal = next ? lastData?.tcString : null
+				consent && lastData
+					? resolveAdMode(
+							lastData,
+							consent.marketing,
+							cmp?.regulations?.gdprApplies,
+						)
+					: null
+			if (next === 'limited' || consent?.marketing === false)
+				removeFirstPartyAdCookies()
+			const signal = next ? lastData?.tcString || MARKETING_SIGNAL : null
 			if (
-				lastData?.eventStatus === 'useractioncomplete' &&
 				lastSignal.current &&
-				lastSignal.current !== signal
+				lastSignal.current !== signal &&
+				(lastData?.eventStatus === 'useractioncomplete' ||
+					(lastSignal.current === MARKETING_SIGNAL &&
+						consent?.marketing === false))
 			) {
+				lastSignal.current = null
 				setMode(null)
 				window.location.reload()
 				return
@@ -142,6 +167,7 @@ export function AdsenseConsent({
 			setMode(next)
 		}
 		const subscribe = () => {
+			dialogOpen = false
 			const api = browser.__tcfapi
 			if (api && api !== currentApi) {
 				if (currentApi && listenerId !== undefined) {
@@ -159,6 +185,7 @@ export function AdsenseConsent({
 			syncConsent()
 		}
 		const pause = () => {
+			dialogOpen = true
 			lastData = undefined
 			setMode(null)
 		}

@@ -426,7 +426,9 @@ Prepare and test the publisher configuration before releasing the AdSense consen
 3. Run an image built with `NEXT_PUBLIC_ENVIRONMENT=production` on the authorized staging hostname. Supply the Cookiebot domain group UUID as `ADSENSE_COOKIEBOT_DOMAIN_GROUP_ID` at runtime. An unset or invalid UUID leaves ad slots inactive. Use the [PostHog rollout instructions](docs/posthog-events.md#tracking-setup) for analytics.
 4. In fresh browser profiles, verify that only the Cookiebot prompt appears. Test pending, accept, decline, and accept-then-withdraw in both locales. Test opposite Statistics and advertising choices, and repeat after reload and navigation. Check that browser analytics and AdSense are idle before Cookiebot resolves consent. Declining Statistics uses cookieless PostHog, and declining advertising allows eligible Limited Ads on the restricted TC signal. Check Canada and other supported regions, including the EEA, UK, Switzerland, and US. Inspect network requests and storage, and confirm saved review codes remain available. Slot fill varies with inventory.
 
-Advertising requests can start again after a completed advertising decision. When the CMP changes that decision after ads have loaded, the app reloads into the saved preference to reset the old ad context.
+When Cookiebot and its TCF API both report `gdprApplies: false`, Cookiebot can omit the TC string. In that case, verify that an explicit **Marketing** opt-in enables ad requests on both the first visit and a return visit. Declining Marketing leaves slots empty because there is no restricted TC string for Limited Ads. **Statistics** controls analytics independently.
+
+When the advertising choice changes after ads have loaded, the app reloads with the saved preference. Verify that withdrawing Marketing clears first-party ad cookies and prevents further requests that require consent.
 
 ## Contributing
 
