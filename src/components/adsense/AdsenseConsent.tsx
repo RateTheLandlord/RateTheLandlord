@@ -66,13 +66,17 @@ function resolveAdMode(
 ): AdMode | null {
 	if (data.cmpStatus !== 'loaded') return null
 	// Outside GDPR, Cookiebot can report cmpuishown even for a saved choice.
-	// There is no TC string to authorise Limited Ads after a decline.
+	// The AdSense Limited ads setting enables bidding on eligible requests.
+	// Without a restricted TC string, a decline cannot use this tag safely.
 	if (data.gdprApplies === false) {
 		return cookiebotGdpr === false && marketing === true && !data.tcString
 			? 'storage'
 			: null
 	}
-	if (data.gdprApplies !== true || !data.tcString) return null
+	// A TC string from a conflicting region signal cannot establish which
+	// serving mode the AdSense tag will use.
+	if (data.gdprApplies !== true || cookiebotGdpr === false || !data.tcString)
+		return null
 	if (
 		data.eventStatus !== 'tcloaded' &&
 		data.eventStatus !== 'useractioncomplete'
@@ -223,6 +227,7 @@ export function AdsenseConsent({
 					src={CMP_SCRIPT}
 					data-cbid={domainGroupId}
 					data-framework='TCF'
+					data-widget-enabled='false'
 					data-culture={locale === 'fr-CA' ? 'FR' : 'EN'}
 					onReady={() => setCmpLoaded(true)}
 				/>
