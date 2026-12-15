@@ -58,6 +58,7 @@ export default async function LocaleLayout({
 			<body>
 				<AdsenseConsent
 					locale={locale}
+					limitedAdUnitPath={process.env.GAM_LIMITED_AD_UNIT_PATH}
 					domainGroupId={
 						process.env.NEXT_PUBLIC_ENVIRONMENT === 'production'
 							? process.env.ADSENSE_COOKIEBOT_DOMAIN_GROUP_ID

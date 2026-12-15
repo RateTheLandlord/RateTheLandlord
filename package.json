@@ -67,6 +67,7 @@
 		"@testing-library/react": "^16.3.3",
 		"@testing-library/user-event": "^14.6.13",
 		"@types/bcrypt": "^6.0.0",
+		"@types/google-publisher-tag": "^1.20261109.1",
 		"@types/jest": "^30.0.0",
 		"@types/jest-axe": "^3.5.9",
 		"@types/lodash": "^4.17.28",
