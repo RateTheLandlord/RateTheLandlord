@@ -15,7 +15,9 @@ const GOOGLE_VENDOR_ID = 755
 const PUBLISHER_ID = 'ca-pub-1233437669445756'
 const CMP_SCRIPT = 'https://consent.cookiebot.com/uc.js'
 const MARKETING_SIGNAL = 'cookiebot:marketing'
-type AdMode = 'limited' | 'storage'
+const DECLINE_SIGNAL = 'cookiebot:declined'
+const LIMITED_GPT = 'https://pagead2.googlesyndication.com/tag/js/gpt.js'
+type AdMode = 'limited' | 'storage' | 'manual-limited'
 
 type TcfData = {
 	cmpStatus?: string
@@ -47,12 +49,13 @@ type ConsentWindow = Window & {
 }
 
 const AdsenseConsentContext = createContext<{
-	canRequestAds: boolean
+	canRequestAdsense: boolean
+	limitedAdUnitPath?: string
 	cookiebotEnabled: boolean
 	analyticsChoice: AnalyticsChoice
 	openCookiebotSettings?: () => void
 }>({
-	canRequestAds: false,
+	canRequestAdsense: false,
 	cookiebotEnabled: false,
 	analyticsChoice: 'pending',
 })
@@ -62,15 +65,23 @@ export const useAdsenseConsent = () => useContext(AdsenseConsentContext)
 function resolveAdMode(
 	data: TcfData,
 	marketing: boolean,
+	hasLimitedUnit: boolean,
 	cookiebotGdpr?: boolean,
 ): AdMode | null {
 	if (data.cmpStatus !== 'loaded') return null
 	// Outside GDPR, Cookiebot can report cmpuishown even for a saved choice.
-	// There is no TC string to authorise Limited Ads after a decline.
 	if (data.gdprApplies === false) {
-		return cookiebotGdpr === false && marketing === true && !data.tcString
-			? 'storage'
-			: null
+		if (cookiebotGdpr !== false || data.tcString) return null
+		if (marketing === true) return 'storage'
+		if (
+			data.eventStatus !== 'tcloaded' &&
+			data.eventStatus !== 'useractioncomplete' &&
+			data.eventStatus !== 'cmpuishown'
+		)
+			return null
+		// AdSense has no TC string here. Only the limited GPT tag can
+		// explicitly request Limited Ads for our Ad Manager inventory.
+		return marketing === false && hasLimitedUnit ? 'manual-limited' : null
 	}
 	if (data.gdprApplies !== true || !data.tcString) return null
 	if (
@@ -102,19 +113,25 @@ function removeFirstPartyAdCookies() {
 export function AdsenseConsent({
 	children,
 	domainGroupId,
+	limitedAdUnitPath,
 	locale,
 }: {
 	children: ReactNode
 	domainGroupId?: string
+	limitedAdUnitPath?: string
 	locale: string
 }) {
 	const [mode, setMode] = useState<AdMode | null>(null)
 	const [analyticsChoice, setAnalyticsChoice] =
 		useState<AnalyticsChoice>('pending')
 	const [settingsReady, setSettingsReady] = useState(false)
-	const [scriptReady, setScriptReady] = useState(false)
+	const [adsenseReady, setAdsenseReady] = useState(false)
+	const [gptReady, setGptReady] = useState(false)
 	const [cmpLoaded, setCmpLoaded] = useState(false)
 	const lastSignal = useRef<string | null>(null)
+	const hasLimitedUnit = /^\/[1-9]\d*(?:\/[\w.-]+)+$/.test(
+		limitedAdUnitPath ?? '',
+	)
 	const configReady = /^[\da-f]{8}(?:-[\da-f]{4}){3}-[\da-f]{12}$/i.test(
 		domainGroupId ?? '',
 	)
@@ -145,20 +162,30 @@ export function AdsenseConsent({
 					? resolveAdMode(
 							lastData,
 							consent.marketing,
+							hasLimitedUnit,
 							cmp?.regulations?.gdprApplies,
 						)
 					: null
 			if (next === 'limited' || consent?.marketing === false)
 				removeFirstPartyAdCookies()
-			const signal = next ? lastData?.tcString || MARKETING_SIGNAL : null
+			const signal = next
+				? lastData?.tcString ||
+					(next === 'manual-limited' ? DECLINE_SIGNAL : MARKETING_SIGNAL)
+				: null
+			// Removing a script element doesn't unload its code. Switch tags
+			// in a fresh document, even when Cookiebot repeats the event.
+			const switchingTags =
+				signal !== null &&
+				(signal === DECLINE_SIGNAL || lastSignal.current === DECLINE_SIGNAL)
 			if (
 				lastSignal.current &&
 				lastSignal.current !== signal &&
-				(lastData?.eventStatus === 'useractioncomplete' ||
+				(switchingTags ||
+					lastData?.eventStatus === 'useractioncomplete' ||
 					(lastSignal.current === MARKETING_SIGNAL &&
 						consent?.marketing === false))
 			) {
-				lastSignal.current = null
+				active = false
 				setMode(null)
 				window.location.reload()
 				return
@@ -200,17 +227,22 @@ export function AdsenseConsent({
 				currentApi('removeEventListener', 2, () => {}, listenerId)
 			}
 		}
-	}, [cmpLoaded, configReady])
+	}, [cmpLoaded, configReady, hasLimitedUnit])
 
 	function openCookiebotSettings() {
 		setMode(null)
 		;(window as ConsentWindow).Cookiebot?.renew()
 	}
 
+	const showAdSense = configReady && (mode === 'storage' || mode === 'limited')
+	const showLimitedTag =
+		configReady && mode === 'manual-limited' && hasLimitedUnit
 	return (
 		<AdsenseConsentContext.Provider
 			value={{
-				canRequestAds: configReady && mode !== null && scriptReady,
+				canRequestAdsense: showAdSense && adsenseReady,
+				limitedAdUnitPath:
+					showLimitedTag && gptReady ? limitedAdUnitPath : undefined,
 				cookiebotEnabled: configReady,
 				analyticsChoice,
 				openCookiebotSettings:
@@ -223,15 +255,29 @@ export function AdsenseConsent({
 					src={CMP_SCRIPT}
 					data-cbid={domainGroupId}
 					data-framework='TCF'
+					data-widget-enabled='false'
 					data-culture={locale === 'fr-CA' ? 'FR' : 'EN'}
 					onReady={() => setCmpLoaded(true)}
 				/>
 			)}
-			{configReady && mode && (
+			{showAdSense && (
 				<Script
 					src={`https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${PUBLISHER_ID}`}
 					crossOrigin='anonymous'
-					onReady={() => setScriptReady(true)}
+					onReady={() => setAdsenseReady(true)}
+				/>
+			)}
+			{showLimitedTag && !gptReady && (
+				<Script
+					src={LIMITED_GPT}
+					onReady={() => {
+						if (typeof googletag === 'undefined') return
+						googletag.cmd.push(() => {
+							googletag.pubads().setPrivacySettings({ limitedAds: true })
+							googletag.enableServices()
+							setGptReady(true)
+						})
+					}}
 				/>
 			)}
 			{children}

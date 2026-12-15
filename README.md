@@ -201,6 +201,7 @@ Copy `.env.example` for local development. The server checks `DATABASE_URL` on s
 | `NEXT_PUBLIC_POSTHOG_HOST` | PostHog host |
 | `NEXT_PUBLIC_POSTHOG_KEY` | PostHog project key |
 | `ADSENSE_COOKIEBOT_DOMAIN_GROUP_ID` | Cookiebot domain group UUID used at runtime for AdSense consent in production builds |
+| `GAM_LIMITED_AD_UNIT_PATH` | Optional public Google Ad Manager path for [Limited Ads without a TC string](#limited-ads-without-a-tc-string). Leave empty until inventory is ready. |
 
 Set `NEXT_PUBLIC_` variables before building because Next.js embeds their values in the build. Keep secrets in the runtime environment. See [Authentication](#authentication) for Auth0 claims and callback URLs.
 
@@ -426,9 +427,20 @@ Prepare and test the publisher configuration before releasing the AdSense consen
 3. Run an image built with `NEXT_PUBLIC_ENVIRONMENT=production` on the authorized staging hostname. Supply the Cookiebot domain group UUID as `ADSENSE_COOKIEBOT_DOMAIN_GROUP_ID` at runtime. An unset or invalid UUID leaves ad slots inactive. Use the [PostHog rollout instructions](docs/posthog-events.md#tracking-setup) for analytics.
 4. In fresh browser profiles, verify that only the Cookiebot prompt appears. Test pending, accept, decline, and accept-then-withdraw in both locales. Test opposite Statistics and advertising choices, and repeat after reload and navigation. Check that browser analytics and AdSense are idle before Cookiebot resolves consent. Declining Statistics uses cookieless PostHog, and declining advertising allows eligible Limited Ads on the restricted TC signal. Check Canada and other supported regions, including the EEA, UK, Switzerland, and US. Inspect network requests and storage, and confirm saved review codes remain available. Slot fill varies with inventory.
 
-When Cookiebot and its TCF API both report `gdprApplies: false`, Cookiebot can omit the TC string. In that case, verify that an explicit **Marketing** opt-in enables ad requests on both the first visit and a return visit. Declining Marketing leaves slots empty because there is no restricted TC string for Limited Ads. **Statistics** controls analytics independently.
+The app disables the [floating Cookiebot button](https://support.cookiebot.com/hc/en-us/articles/4406571299346) with `data-widget-enabled="false"`. Verify that **Cookie settings** in the footer reopens the same banner after both acceptance and rejection. No Cookiebot dashboard change is required.
 
 When the advertising choice changes after ads have loaded, the app reloads with the saved preference. Verify that withdrawing Marketing clears first-party ad cookies and prevents further requests that require consent.
+
+#### Limited Ads without a TC string
+
+Cookiebot can omit the TC string when it and its TCF API both report `gdprApplies: false`, including in Canada and the US. An explicit **Marketing** opt-in enables the existing AdSense slots. An explicit decline can use [Google Publisher Tag in Limited Ads mode](https://developers.google.com/publisher-tag/samples/display-limited-ad) if a Google Ad Manager unit is configured. **Statistics** controls PostHog independently.
+
+1. In Ad Manager, open **Admin → Global settings → Network settings**. Review the network-wide impact and turn off **Programmatic limited ads** before enabling this path. Google uses fraud-detection storage for programmatic demand. Arrange [eligible non-programmatic inventory](https://support.google.com/admanager/answer/9882911) such as a direct sponsorship with creatives that use no tracking or browser storage. An AdSense account alone cannot supply this inventory.
+2. Create a multi-size Ad Manager display unit for 728×90, 468×60, 320×100 and 300×50. Target it with the eligible line items. Verify that the banner describes Google Ad Manager as well as AdSense.
+3. Set `GAM_LIMITED_AD_UNIT_PATH` at runtime to the full public path from the generated tag, for example `/1234567/rtl_limited`. Recreate the app container. An empty value or an AdSense slot ID leaves these declined slots inactive.
+4. In a fresh browser, decline Marketing. Check for `pagead2.googlesyndication.com/tag/js/gpt.js`, a limited request (`ltd=1`) and no `adsbygoogle.js`, ad cookies or ad storage. Repeat after a reload and after changing the selection in the footer. With Marketing accepted, verify the reverse tag selection. A blocked tag or missing eligible creative can leave a slot empty.
+
+To disable this path, unset `GAM_LIMITED_AD_UNIT_PATH` and recreate the container. The TC-string and opt-in paths work independently of this setting.
 
 ## Contributing
 

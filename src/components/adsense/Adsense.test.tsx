@@ -26,14 +26,17 @@ jest.mock('next/script', () => ({
 	default: function MockScript({
 		src,
 		onReady,
+		'data-widget-enabled': widget,
 	}: {
 		src: string
 		onReady?: () => void
+		'data-widget-enabled'?: string
 	}) {
 		useEffect(() => onReady?.(), [onReady])
 		return (
 			<span
 				hidden
+				data-widget-enabled={widget}
 				data-testid={src.includes('cookiebot') ? 'cmp' : 'adsense-script'}
 			/>
 		)
@@ -89,7 +92,11 @@ it.each([true, false])(
 		Object.assign(window, { Cookiebot: cmp, __tcfapi: tcf })
 		const { default: Ads, AD_UNITS } = await import('./Adsense')
 		const { container, unmount } = render(
-			<AdsenseConsent locale='en-CA' domainGroupId={domainGroupId}>
+			<AdsenseConsent
+				locale='en-CA'
+				domainGroupId={domainGroupId}
+				limitedAdUnitPath='/1234567/rtl_limited'
+			>
 				<Ads slot={AD_UNITS.HOMEPAGE} />
 			</AdsenseConsent>,
 		)
@@ -169,7 +176,7 @@ it('keeps slots closed if the marketing decision disagrees with the TC string', 
 	expect(window).not.toHaveProperty('adsbygoogle')
 })
 
-it('uses one Cookiebot prompt and applies Statistics independently of advertising', async () => {
+it('keeps the footer as the only Cookiebot control and applies Statistics independently (a11y)', async () => {
 	jest.replaceProperty(process, 'env', {
 		...process.env,
 		NEXT_PUBLIC_POSTHOG_KEY: 'test-posthog',
@@ -218,6 +225,10 @@ it('uses one Cookiebot prompt and applies Statistics independently of advertisin
 		},
 	})
 	notifyConsent()
+	expect(screen.getByTestId('cmp')).toHaveAttribute(
+		'data-widget-enabled',
+		'false',
+	)
 	act(() =>
 		notify?.(
 			{
@@ -234,6 +245,7 @@ it('uses one Cookiebot prompt and applies Statistics independently of advertisin
 	expect(capture).not.toHaveBeenCalled()
 	expect(screen.queryByTestId('adsense-script')).not.toBeInTheDocument()
 	const settings = screen.getByRole('button', { name: 'Cookie settings' })
+	expect(await axe(settings)).toHaveNoViolations()
 	fireEvent.click(settings)
 	expect(cmp.renew).toHaveBeenCalledTimes(1)
 	expect(screen.getAllByRole('button')).toEqual([settings])
