@@ -99,6 +99,37 @@ describe('Cookiebot without a GDPR consent string', () => {
 		expect(window).toHaveProperty('adsbygoogle', [{}])
 	})
 
+	it('keeps a saved decline without a TC string off AdSense on return visits', async () => {
+		const { cmp, signal, slot } = await setup()
+		cmp.consent.marketing = false
+		signal({ ...outsideTcf, eventStatus: 'cmpuishown' })
+		act(() => {
+			window.dispatchEvent(new Event('CookiebotOnConsentReady'))
+		})
+		expect(screen.queryByTestId('adsense-script')).not.toBeInTheDocument()
+		expect(slot()).toBeNull()
+		expect(window).not.toHaveProperty('adsbygoogle')
+	})
+
+	it('waits for consistent region signals before passing a restricted TC string to AdSense', async () => {
+		const { cmp, signal, slot } = await setup()
+		cmp.consent.marketing = false
+		const restricted = {
+			...outsideTcf,
+			gdprApplies: true,
+			tcString: 'restricted-by-cmp',
+			purpose: { consents: { 1: false } },
+			vendor: { consents: { 755: false } },
+		}
+		signal(restricted)
+		expect(screen.queryByTestId('adsense-script')).not.toBeInTheDocument()
+		expect(window).not.toHaveProperty('adsbygoogle')
+		cmp.regulations.gdprApplies = true
+		signal(restricted)
+		expect(slot()).toBeInTheDocument()
+		expect(window).toHaveProperty('adsbygoogle', [{}])
+	})
+
 	it('honours saved Marketing consent on reload and pauses when settings open', async () => {
 		const { slot, signal } = await setup()
 		const saved = { ...outsideTcf, eventStatus: 'cmpuishown' }
