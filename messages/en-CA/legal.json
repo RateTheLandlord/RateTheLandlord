@@ -13,7 +13,7 @@
 			"cookies": {
 				"heading": "2. Cookies and Tracking Technologies",
 				"paragraphs": [
-					"Our website does not use cookies or any other tracking technologies to collect information about visitors other than those employed by our Analytics Service, PostHog, reCaptcha, and Google Advertisements (outlined below). We save your analytics preference so we can remember your choice. Use Cookie settings in the footer to change it at any time. Essential storage supports features such as sign-in and saving review codes."
+					"Our website does not use cookies or any other tracking technologies to collect information about visitors other than those employed by our Analytics Service, PostHog, reCaptcha, and Google Advertisements (outlined below). We save your advertising and analytics choices so you can review or change them under Cookie settings in the footer. Essential storage supports features such as sign-in and saving review codes."
 				]
 			},
 			"sharing": {
@@ -51,8 +51,8 @@
 			"advertising": {
 				"heading": "8. Advertising Services",
 				"paragraphs": [
-					"We use Google AdSense to display ads. Cookiebot records your cookie choices and shares your advertising choice with Google. Google may process information such as your IP address and browser information to deliver ads.",
-					"Optional advertising cookies and browser storage require your permission. If you decline, Google may still show eligible Limited Ads without optional advertising storage. Some ad slots may remain empty.",
+					"We use Google AdSense to display ads. Depending on the consent system in use and where you visit from, Google, Cookiebot or this site records your choices. Google may receive your consent preferences and load its consent tools before you choose. Google may process information such as your IP address and browser information to deliver ads.",
+					"Optional advertising cookies and browser storage require your permission. If you decline, Google may still show Limited Ads based on the page you visit. For these ads, Google may use cookies and browser storage to detect invalid traffic and prevent fraud. Some ad slots may remain empty.",
 					"Use Cookie settings in the footer to review or change your advertising and analytics choices."
 				]
 			},

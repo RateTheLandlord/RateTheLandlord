@@ -11,8 +11,8 @@ import ButtonLight from '@/components/ui/ButtonLight'
 export default function AppRouterFooter() {
 	const t = useTranslations('layout.footer')
 	const cookieSettings = useCookieSettings()
-	const { openCookiebotSettings } = useAdsenseConsent()
-	const openCookieSettings = openCookiebotSettings ?? cookieSettings?.show
+	const { openSettings } = useAdsenseConsent()
+	const openCookieSettings = openSettings ?? cookieSettings?.show
 	const year = new Date().getFullYear()
 
 	return (
