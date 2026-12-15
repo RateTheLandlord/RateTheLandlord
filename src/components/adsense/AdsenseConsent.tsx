@@ -1,31 +1,21 @@
 'use client'
 
 import Script from 'next/script'
-import {
-	createContext,
-	useContext,
-	useEffect,
-	useRef,
-	useState,
-	type ReactNode,
-} from 'react'
+import { useContext, useEffect, useRef, useState, type ReactNode } from 'react'
 import type { AnalyticsChoice } from '@/components/postHog/browserAnalytics'
+import {
+	ADSENSE_SCRIPT,
+	AdsenseConsentContext,
+	GOOGLE_VENDOR_ID,
+	removeFirstPartyAdCookies,
+	type TcfApi,
+	type TcfData,
+} from './consent'
+import GoogleMessaging from './GoogleMessaging'
 
-const GOOGLE_VENDOR_ID = 755
-const PUBLISHER_ID = 'ca-pub-1233437669445756'
 const CMP_SCRIPT = 'https://consent.cookiebot.com/uc.js'
 const MARKETING_SIGNAL = 'cookiebot:marketing'
 type AdMode = 'limited' | 'storage'
-
-type TcfData = {
-	cmpStatus?: string
-	eventStatus?: string
-	gdprApplies?: boolean
-	tcString?: string
-	listenerId?: number
-	purpose?: { consents?: Record<number, boolean> }
-	vendor?: { consents?: Record<number, boolean> }
-}
 
 type ConsentWindow = Window & {
 	Cookiebot?: {
@@ -38,24 +28,8 @@ type ConsentWindow = Window & {
 		}
 		renew: () => void
 	}
-	__tcfapi?: (
-		command: 'addEventListener' | 'removeEventListener',
-		version: 2,
-		callback: (data: TcfData | undefined, success: boolean) => void,
-		listenerId?: number,
-	) => void
+	__tcfapi?: TcfApi
 }
-
-const AdsenseConsentContext = createContext<{
-	canRequestAds: boolean
-	cookiebotEnabled: boolean
-	analyticsChoice: AnalyticsChoice
-	openCookiebotSettings?: () => void
-}>({
-	canRequestAds: false,
-	cookiebotEnabled: false,
-	analyticsChoice: 'pending',
-})
 
 export const useAdsenseConsent = () => useContext(AdsenseConsentContext)
 
@@ -66,13 +40,17 @@ function resolveAdMode(
 ): AdMode | null {
 	if (data.cmpStatus !== 'loaded') return null
 	// Outside GDPR, Cookiebot can report cmpuishown even for a saved choice.
-	// There is no TC string to authorise Limited Ads after a decline.
+	// The AdSense Limited ads setting enables bidding on eligible requests.
+	// Without a restricted TC string, a decline cannot use this tag safely.
 	if (data.gdprApplies === false) {
 		return cookiebotGdpr === false && marketing === true && !data.tcString
 			? 'storage'
 			: null
 	}
-	if (data.gdprApplies !== true || !data.tcString) return null
+	// A TC string from a conflicting region signal cannot establish which
+	// serving mode the AdSense tag will use.
+	if (data.gdprApplies !== true || cookiebotGdpr === false || !data.tcString)
+		return null
 	if (
 		data.eventStatus !== 'tcloaded' &&
 		data.eventStatus !== 'useractioncomplete'
@@ -88,26 +66,20 @@ function resolveAdMode(
 	return 'limited'
 }
 
-function removeFirstPartyAdCookies() {
-	const labels = window.location.hostname.split('.')
-	for (const name of ['__gads', '__gpi', '__eoi']) {
-		const expired = `${name}=; Max-Age=0; Path=/`
-		document.cookie = expired
-		for (let index = 0; index < labels.length - 1; index++) {
-			document.cookie = `${expired}; Domain=${labels.slice(index).join('.')}`
-		}
-	}
-}
-
-export function AdsenseConsent({
-	children,
-	domainGroupId,
-	locale,
-}: {
+type ConsentProps = {
 	children: ReactNode
 	domainGroupId?: string
 	locale: string
-}) {
+	googleMessaging?: boolean
+}
+
+export function AdsenseConsent(props: ConsentProps) {
+	if (props.googleMessaging)
+		return <GoogleMessaging>{props.children}</GoogleMessaging>
+	return <CookiebotConsent {...props} />
+}
+
+function CookiebotConsent({ children, domainGroupId, locale }: ConsentProps) {
 	const [mode, setMode] = useState<AdMode | null>(null)
 	const [analyticsChoice, setAnalyticsChoice] =
 		useState<AnalyticsChoice>('pending')
@@ -202,7 +174,7 @@ export function AdsenseConsent({
 		}
 	}, [cmpLoaded, configReady])
 
-	function openCookiebotSettings() {
+	function openSettings() {
 		setMode(null)
 		;(window as ConsentWindow).Cookiebot?.renew()
 	}
@@ -211,10 +183,9 @@ export function AdsenseConsent({
 		<AdsenseConsentContext.Provider
 			value={{
 				canRequestAds: configReady && mode !== null && scriptReady,
-				cookiebotEnabled: configReady,
+				managedConsent: configReady,
 				analyticsChoice,
-				openCookiebotSettings:
-					configReady && settingsReady ? openCookiebotSettings : undefined,
+				openSettings: configReady && settingsReady ? openSettings : undefined,
 			}}
 		>
 			{configReady && (
@@ -223,13 +194,14 @@ export function AdsenseConsent({
 					src={CMP_SCRIPT}
 					data-cbid={domainGroupId}
 					data-framework='TCF'
+					data-widget-enabled='false'
 					data-culture={locale === 'fr-CA' ? 'FR' : 'EN'}
 					onReady={() => setCmpLoaded(true)}
 				/>
 			)}
 			{configReady && mode && (
 				<Script
-					src={`https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${PUBLISHER_ID}`}
+					src={ADSENSE_SCRIPT}
 					crossOrigin='anonymous'
 					onReady={() => setScriptReady(true)}
 				/>

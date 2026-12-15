@@ -67,7 +67,7 @@ This inventory lists explicit browser and server captures in application source.
 
 ## Tracking setup
 
-The browser initializes PostHog once with `NEXT_PUBLIC_POSTHOG_KEY` and `NEXT_PUBLIC_POSTHOG_HOST`. When Cookiebot is configured, PostHog waits for its explicit **Statistics** choice. Cookiebot manages advertising and statistics choices in the same prompt. Builds without Cookiebot use the site's analytics banner. Allowing analytics cookies enables SDK persistence. Declining keeps pageviews and coarse interaction metrics in cookieless mode. The SDK clears its tracking storage when a visitor withdraws consent. The analytics choice is kept separately from saved review codes.
+The browser initializes PostHog once with `NEXT_PUBLIC_POSTHOG_KEY` and `NEXT_PUBLIC_POSTHOG_HOST`. With [Google Privacy & messaging](../README.md#advertising-consent-rollout), PostHog waits for the analytics storage choice from Google or the site's regional panel. Only an explicit grant enables storage. The Google message must disclose PostHog before activation. With Cookiebot, the **Statistics** choice controls analytics. Builds without either provider use the site's analytics banner. Allowing analytics cookies enables SDK persistence. Declining keeps pageviews and coarse interaction metrics in cookieless mode. The SDK clears its tracking storage when a visitor withdraws consent. The analytics choice is kept separately from saved review codes.
 
 Enable **Cookieless tracking** under **PostHog → Project settings → Web analytics** before deploying. Confirm events after a decline in a clean browser profile. [PostHog setup](https://posthog.com/tutorials/cookieless-tracking)
 
