@@ -10,6 +10,13 @@
 		"privacy": "Consultez notre politique de confidentialité",
 		"accept": "Autoriser les témoins d’analyse",
 		"decline": "Refuser les témoins d’analyse",
-		"close": "Fermer"
+		"close": "Fermer",
+		"regionalTitle": "Paramètres des témoins",
+		"regionalBody": "Choisissez les témoins à autoriser. Google AdSense utilise des témoins publicitaires pour afficher des annonces et en mesurer le rendement. PostHog utilise des témoins d’analyse pour reconnaître les visites. Si vous refusez les témoins d’analyse, nous continuons à compter les visites et les interactions de base sans ces témoins.",
+		"advertising": "Témoins publicitaires",
+		"analytics": "Témoins d’analyse",
+		"allowAll": "Tout accepter",
+		"declineAll": "Tout refuser",
+		"save": "Enregistrer mes choix"
 	}
 }

@@ -13,7 +13,7 @@
 			"cookies": {
 				"heading": "2. Témoins et technologies de suivi",
 				"paragraphs": [
-					"Notre site Web recueille des renseignements sur les personnes qui le visitent uniquement au moyen des témoins (cookies) et des autres technologies de suivi utilisés par les services décrits ci-dessous, soit notre service d’analyse PostHog, Google reCAPTCHA et Google Ads. Nous enregistrons votre préférence en matière d’analyse pour mémoriser votre choix. Vous pouvez la modifier à tout moment dans les Paramètres des témoins, au bas de la page. Le stockage essentiel prend en charge des fonctions comme la connexion et la sauvegarde des codes d’avis."
+					"Notre site Web recueille des renseignements sur les personnes qui le visitent uniquement au moyen des témoins (cookies) et des autres technologies de suivi utilisés par les services décrits ci-dessous, soit notre service d’analyse PostHog, Google reCAPTCHA et Google Ads. Nous enregistrons vos choix en matière de publicité et d’analyse. Vous pouvez les consulter ou les modifier dans les Paramètres des témoins, au bas de la page. Le stockage essentiel prend en charge des fonctions comme la connexion et la sauvegarde des codes d’avis."
 				]
 			},
 			"sharing": {
@@ -51,8 +51,8 @@
 			"advertising": {
 				"heading": "8. Services publicitaires",
 				"paragraphs": [
-					"Nous utilisons Google AdSense pour afficher des publicités. Cookiebot enregistre vos choix en matière de témoins et communique votre choix publicitaire à Google. Google peut traiter des renseignements comme votre adresse IP et des renseignements sur votre navigateur pour diffuser des publicités.",
-					"Les témoins publicitaires facultatifs et le stockage associé dans votre navigateur nécessitent votre autorisation. Si vous refusez, Google peut quand même afficher des annonces limitées admissibles sans stockage publicitaire facultatif. Certains espaces publicitaires peuvent rester vides.",
+					"Nous utilisons Google AdSense pour afficher des publicités. Selon le système de consentement utilisé et votre région, Google, Cookiebot ou notre site enregistre vos choix. Google peut recevoir vos préférences et charger ses outils de consentement avant que vous fassiez votre choix. Google peut traiter des renseignements comme votre adresse IP et des renseignements sur votre navigateur pour diffuser des publicités.",
+					"Les témoins publicitaires facultatifs et le stockage associé dans votre navigateur nécessitent votre autorisation. Si vous refusez, Google peut quand même afficher des annonces limitées selon la page que vous consultez. Pour ces annonces, Google peut utiliser des témoins et le stockage de votre navigateur pour détecter le trafic non valide et prévenir la fraude. Certains espaces publicitaires peuvent rester vides.",
 					"Vous pouvez consulter ou modifier vos choix en matière de publicité et d’analyse dans les Paramètres des témoins, au bas de la page."
 				]
 			},

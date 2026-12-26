@@ -10,6 +10,13 @@
 		"privacy": "Read our privacy policy",
 		"accept": "Allow analytics cookies",
 		"decline": "Decline analytics cookies",
-		"close": "Close"
+		"close": "Close",
+		"regionalTitle": "Cookie settings",
+		"regionalBody": "Choose which cookies to allow. Google AdSense uses advertising cookies to show and measure ads. PostHog uses analytics cookies to recognize visits. If you decline analytics cookies, we still count visits and basic interactions without them.",
+		"advertising": "Advertising cookies",
+		"analytics": "Analytics cookies",
+		"allowAll": "Allow all",
+		"declineAll": "Decline all",
+		"save": "Save choices"
 	}
 }

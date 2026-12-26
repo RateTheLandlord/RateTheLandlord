@@ -58,6 +58,10 @@ export default async function LocaleLayout({
 			<body>
 				<AdsenseConsent
 					locale={locale}
+					googleMessaging={
+						process.env.NEXT_PUBLIC_ENVIRONMENT === 'production' &&
+						process.env.ADSENSE_CONSENT_PROVIDER === 'google'
+					}
 					domainGroupId={
 						process.env.NEXT_PUBLIC_ENVIRONMENT === 'production'
 							? process.env.ADSENSE_COOKIEBOT_DOMAIN_GROUP_ID

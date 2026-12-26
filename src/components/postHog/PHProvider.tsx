@@ -33,14 +33,14 @@ export const useCookieSettings = () => useContext(CookieSettingsContext)
 
 export function PHProvider({ children }: { children: ReactNode }) {
 	const pathname = usePathname()
-	const { cookiebotEnabled, analyticsChoice } = useAdsenseConsent()
+	const { managedConsent, analyticsChoice } = useAdsenseConsent()
 	const lastPage = useRef<string | null>(null)
 	const [choice, setChoice] = useState<AnalyticsChoice | null>(null)
 	const [settingsOpen, setSettingsOpen] = useState(false)
 	const [dismissed, setDismissed] = useState(false)
 
 	useEffect(() => {
-		if (cookiebotEnabled) {
+		if (managedConsent) {
 			startBrowserAnalytics('pending')
 			return
 		}
@@ -56,10 +56,10 @@ export function PHProvider({ children }: { children: ReactNode }) {
 		}
 		window.addEventListener('storage', syncChoice)
 		return () => window.removeEventListener('storage', syncChoice)
-	}, [cookiebotEnabled])
+	}, [managedConsent])
 
 	useEffect(() => {
-		if (!cookiebotEnabled) return
+		if (!managedConsent) return
 		if (
 			analyticsChoice !== 'pending' &&
 			analyticsChoice !== readAnalyticsChoice()
@@ -69,7 +69,7 @@ export function PHProvider({ children }: { children: ReactNode }) {
 		}
 		applyAnalyticsChoice(analyticsChoice)
 		setChoice(analyticsChoice)
-	}, [cookiebotEnabled, analyticsChoice])
+	}, [managedConsent, analyticsChoice])
 
 	useEffect(() => {
 		if (
@@ -87,7 +87,7 @@ export function PHProvider({ children }: { children: ReactNode }) {
 		<PostHogProvider client={posthog}>
 			<CookieSettingsContext.Provider
 				value={
-					cookiebotEnabled
+					managedConsent
 						? null
 						: {
 								open: settingsOpen || (choice === 'pending' && !dismissed),
