@@ -5,14 +5,11 @@ import { Link } from '@/i18n/navigation'
 import { socialLinks } from '@/components/layout/Links'
 import Github from '@/components/svg/social/Github'
 import { useCookieSettings } from '@/components/postHog/PHProvider'
-import { useAdsenseConsent } from '@/components/adsense/AdsenseConsent'
 import ButtonLight from '@/components/ui/ButtonLight'
 
 export default function AppRouterFooter() {
 	const t = useTranslations('layout.footer')
 	const cookieSettings = useCookieSettings()
-	const { openSettings } = useAdsenseConsent()
-	const openCookieSettings = openSettings ?? cookieSettings?.show
 	const year = new Date().getFullYear()
 
 	return (
@@ -21,11 +18,11 @@ export default function AppRouterFooter() {
 				<div className='flex flex-wrap items-center justify-center gap-x-6 gap-y-3 md:order-2'>
 					<Link href='/terms-and-conditions'>{t('terms')}</Link>
 					<Link href='/privacy-policy'>{t('privacy')}</Link>
-					{openCookieSettings && (
+					{cookieSettings && (
 						<ButtonLight
 							type='button'
 							variant='text'
-							onClick={openCookieSettings}
+							onClick={cookieSettings.show}
 						>
 							{t('cookies')}
 						</ButtonLight>
