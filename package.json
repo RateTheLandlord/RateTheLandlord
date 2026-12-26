@@ -117,7 +117,8 @@
 	],
 	"overrides": {
 		"eslint": "$eslint",
-		"@types/react": "$@types/react"
+		"@types/react": "$@types/react",
+		"parse5": "8.1.1"
 	},
 	"lint-staged": {
 		"*.tsx": "eslint"
