@@ -200,8 +200,6 @@ Copy `.env.example` for local development. The server checks `DATABASE_URL` on s
 | `NEXT_PUBLIC_MAPBOX_TOKEN` | Mapbox integration |
 | `NEXT_PUBLIC_POSTHOG_HOST` | PostHog host |
 | `NEXT_PUBLIC_POSTHOG_KEY` | PostHog project key |
-| `ADSENSE_CONSENT_PROVIDER` | Set to `google` at runtime to use [Privacy & messaging](#advertising-consent-rollout). Leave unset for the existing Cookiebot setup. |
-| `ADSENSE_COOKIEBOT_DOMAIN_GROUP_ID` | Runtime Cookiebot domain group UUID for production builds. Ignored in Google mode. |
 
 Set `NEXT_PUBLIC_` variables before building because Next.js embeds their values in the build. Keep secrets in the runtime environment. See [Authentication](#authentication) for Auth0 claims and callback URLs.
 
@@ -417,34 +415,6 @@ Apply `019-api-rate-limits.ts` with the [database migration command](#database) 
 Each window starts with its first request. CORS preflights run without using a budget. PostgreSQL updates counters atomically, and exhausted budgets return `429`. The server treats expired counters as fresh immediately and deletes expired rows in batches every five minutes. Counter rows hold the client IP, scope, request count, and expiration time.
 
 If the rate-limit check cannot get a verified client IP or reach the counter store, browsing can proceed to the route's normal data read. Submission, reporting, review-code actions, and revalidation return `503` until the check is available. Test the ingress configuration and shared state using both replicas when validating the rollout.
-
-### Advertising consent rollout
-
-Production builds select one provider at runtime. With `ADSENSE_CONSENT_PROVIDER=google`, the existing AdSense display tag loads [Privacy & messaging](https://support.google.com/adsense/answer/10960768). The app registers [Google callbacks](https://developers.google.com/funding-choices/fc-api-docs) and pauses ad requests before loading that tag. A tag download is expected before a choice. No app slot should be queued yet. The Cookiebot script stays off even if its domain group ID is still configured.
-
-With the provider unset, a valid `ADSENSE_COOKIEBOT_DOMAIN_GROUP_ID` keeps the existing Cookiebot integration and its **Marketing** and **Statistics** decisions. Cookiebot's floating widget is disabled. Without a configured provider the site uses its analytics banner and leaves AdSense off. Development builds retain placeholder slots.
-
-#### Prepare the Google account
-
-1. Use an approved test site with an image built with `NEXT_PUBLIC_ENVIRONMENT=production`. Keep the production site out of the test message. Disable Auto ads so the app controls slot requests. In **Privacy & messaging → European regulations**, create a draft for that site. Enter the dedicated privacy policy URL ending in `/privacy-policy`. Configure English and French, enable **Do not consent** on the first screen and review each translation. Check consent optimization and automatic message coverage settings.
-2. Under [European regulations settings](https://support.google.com/adsense/answer/16053245), enable consent mode for advertising and analytics. Review the account-wide impact first. Make sure the visitor is told that analytics storage also covers PostHog before enabling this integration. Verify the [PostHog settings](docs/posthog-events.md#tracking-setup). Keep Google's required revocation and applicable US state privacy controls available. Use a US opt-out link where applicable and check for conflicting messages.
-3. Review **Brand safety → Blocking controls → Ad serving → Limited ads**. [Programmatic Limited Ads](https://support.google.com/adsense/answer/14210870) use fraud-detection cookies and local storage even after rejection. Review the disclosures and applicable requirements before enabling this setting. Keep it off if no advertising storage is acceptable after refusal.
-4. Set `ADSENSE_CONSENT_PROVIDER=google` in the test site's runtime environment and recreate the application container. Verify Cookiebot is absent before publishing the Google message on that site. Coordinate the same switch for production only after testing. Avoid serving two CMPs during a rolling deployment. Until Google's callbacks resolve, app slots and analytics capture stay paused.
-
-#### Verify before rollout
-
-| Scenario | Expected behaviour |
-| --- | --- |
-| Fresh or unresolved visit | One AdSense tag, zero queued slots, no PostHog capture. A blocked tag or unknown region grants nothing. |
-| Google shows a European regulations message | Only Google prompts. After a completed TCF choice the existing ad units allow Google to determine eligibility from the consent string. A rejection can yield Limited Ads or empty slots. Only Google's explicit analytics storage grant enables PostHog persistence. |
-| Google reports TCF does not apply | A single site panel offers separate advertising and analytics choices. Advertising requires opt-in. A decline without a restricted consent string keeps the slots empty. An analytics decline uses cookieless PostHog. |
-| Cookie settings in the footer | Reopen the applicable choice panel. Google may also add its own [revocation link](https://support.google.com/adsense/answer/10959060). Recheck storage and slot requests after withdrawal, navigation and reload. |
-
-Test both languages, mixed choices and returning visitors. Use `?fc=alwaysshow&fctype=gdpr` for a [message preview](https://developers.google.com/funding-choices/fc-api-docs). Also test normal visits from Canada, the US and Europe on an unblocked network. The preview cannot establish regional coverage. Check the Network and Application panels for actual ad requests, PostHog storage, and saved review codes. Google documents regional coverage for AdSense European messages. A Canadian or US visit is not guaranteed a Google prompt or ad fill after a decline.
-
-The regional panel saves its choices in `rtl_regional_consent_v1`. Cookiebot and legacy analytics decisions are never converted into new advertising grants. Visitors may have to choose again when providers change.
-
-To roll back, unpublish the Google message for the affected site, check automatic message coverage, restore the previous Cookiebot domain group ID and unset `ADSENSE_CONSENT_PROVIDER`. Recreate the container and verify a single prompt and working footer control. No database migration is required.
 
 ## Contributing
 

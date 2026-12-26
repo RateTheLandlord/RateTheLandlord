@@ -3,7 +3,6 @@
 import posthog from 'posthog-js'
 import { PostHogProvider } from 'posthog-js/react'
 import { usePathname } from 'next/navigation'
-import { useAdsenseConsent } from '@/components/adsense/AdsenseConsent'
 import {
 	createContext,
 	useContext,
@@ -33,18 +32,12 @@ export const useCookieSettings = () => useContext(CookieSettingsContext)
 
 export function PHProvider({ children }: { children: ReactNode }) {
 	const pathname = usePathname()
-	const { managedConsent, analyticsChoice } = useAdsenseConsent()
 	const lastPage = useRef<string | null>(null)
 	const [choice, setChoice] = useState<AnalyticsChoice | null>(null)
 	const [settingsOpen, setSettingsOpen] = useState(false)
 	const [dismissed, setDismissed] = useState(false)
 
 	useEffect(() => {
-		if (managedConsent) {
-			startBrowserAnalytics('pending')
-			return
-		}
-
 		const initialChoice = readAnalyticsChoice()
 		startBrowserAnalytics(initialChoice)
 		setChoice(initialChoice)
@@ -56,20 +49,7 @@ export function PHProvider({ children }: { children: ReactNode }) {
 		}
 		window.addEventListener('storage', syncChoice)
 		return () => window.removeEventListener('storage', syncChoice)
-	}, [managedConsent])
-
-	useEffect(() => {
-		if (!managedConsent) return
-		if (
-			analyticsChoice !== 'pending' &&
-			analyticsChoice !== readAnalyticsChoice()
-		) {
-			setChoice(saveAnalyticsChoice(analyticsChoice))
-			return
-		}
-		applyAnalyticsChoice(analyticsChoice)
-		setChoice(analyticsChoice)
-	}, [managedConsent, analyticsChoice])
+	}, [])
 
 	useEffect(() => {
 		if (
@@ -86,22 +66,18 @@ export function PHProvider({ children }: { children: ReactNode }) {
 	return (
 		<PostHogProvider client={posthog}>
 			<CookieSettingsContext.Provider
-				value={
-					managedConsent
-						? null
-						: {
-								open: settingsOpen || (choice === 'pending' && !dismissed),
-								show: () => setSettingsOpen(true),
-								close: () => {
-									setDismissed(true)
-									setSettingsOpen(false)
-								},
-								choose: (decision) => {
-									setChoice(saveAnalyticsChoice(decision))
-									setSettingsOpen(false)
-								},
-							}
-				}
+				value={{
+					open: settingsOpen || (choice === 'pending' && !dismissed),
+					show: () => setSettingsOpen(true),
+					close: () => {
+						setDismissed(true)
+						setSettingsOpen(false)
+					},
+					choose: (decision) => {
+						setChoice(saveAnalyticsChoice(decision))
+						setSettingsOpen(false)
+					},
+				}}
 			>
 				{children}
 			</CookieSettingsContext.Provider>
