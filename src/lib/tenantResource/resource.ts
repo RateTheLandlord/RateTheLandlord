@@ -46,7 +46,7 @@ export async function getResources(
 	const resources = (await sql`SELECT *
         FROM tenant_resource
         WHERE 1 = 1 ${searchClause} ${stateClause} ${countryClause} ${cityClause}
-        ORDER BY ${orderBy} ${sortOrder} LIMIT ${limit}
+        ORDER BY ${orderBy} ${sortOrder}, id DESC LIMIT ${limit}
         OFFSET ${offset}`) as Resource[]
 
 	// Fetch Total Number of Resources

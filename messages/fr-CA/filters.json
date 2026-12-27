@@ -1,6 +1,8 @@
 {
 	"filters": {
 		"title": "Filtres",
+		"load-error": "Impossible de charger les résultats.",
+		"retry": "Réessayer",
 		"no-results": "Aucun résultat trouvé.",
 		"no-body": "Désolé, aucun résultat n'a été trouvé pour ces filtres.",
 		"resources": "Rechercher des ressources",
@@ -10,7 +12,7 @@
 		"city": "Ville",
 		"landlord": "Propriétaire",
 		"apply": "Appliquer les filtres",
-		"clear": "Rafraichir les filtres",
+		"clear": "Réinitialiser les filtres",
 		"search": "Rechercher",
 		"loading": "Chargement en cours...",
 		"search-for": "Rechercher pour",

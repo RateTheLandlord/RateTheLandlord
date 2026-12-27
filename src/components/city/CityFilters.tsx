@@ -1,7 +1,7 @@
 import { type JSX } from 'react'
 import { Options, SortOptions } from '@/util/interfaces/Interfaces'
 import { useAppDispatch, useAppSelector } from '@/redux/hooks'
-import { clearFilters, updateSearch, updateZip } from '@/redux/query/querySlice'
+import { updateSearch, updateZip } from '@/redux/query/querySlice'
 import ButtonLight from '../ui/ButtonLight'
 import Spinner from '../ui/Spinner'
 import SearchBar from '../reviews/ui/Searchbar'
@@ -20,7 +20,7 @@ interface FiltersProps {
 	sortOptions: SortOptions[]
 	zipFilter: Options | null
 	zipOptions?: Options[]
-	updateParams: () => void
+	updateParams: (action: 'apply' | 'clear') => void
 	loading: boolean
 }
 
@@ -88,7 +88,7 @@ function CityFilters({
 					</div>
 					<div className='flex w-full flex-col gap-2 border-t border-t-gray-200 py-2 lg:px-2'>
 						<button
-							onClick={() => updateParams()}
+							onClick={() => updateParams('apply')}
 							type='submit'
 							className={`inline-flex w-full justify-center rounded-md border border-transparent px-4 py-2 text-sm text-white shadow-sm focus:ring-2 focus:ring-teal-500 focus:ring-offset-2 focus:outline-none ${'bg-primary hover:bg-primary-hover'}`}
 							data-testid='submit-button-1'
@@ -99,12 +99,7 @@ function CityFilters({
 								t('update')
 							)}
 						</button>
-						<ButtonLight
-							onClick={() => {
-								dispatch(clearFilters())
-								updateParams()
-							}}
-						>
+						<ButtonLight type='button' onClick={() => updateParams('clear')}>
 							{t('clear')}
 						</ButtonLight>
 					</div>

@@ -131,3 +131,28 @@ it.each([
 		expect(mutation).toHaveBeenLastCalledWith(...args)
 	},
 )
+
+describe.each([
+	['update', POST],
+	['delete', deleteReview],
+] as const)('%s request body', (route, handler) => {
+	it.each(['{', 'null', '[]', 'false', '"abc"', '{}'])(
+		'rejects %s before calling a mutation',
+		async (body) => {
+			jest.clearAllMocks()
+			const response = await handler(
+				new Request('http://localhost/api/user-update/' + route, {
+					method: 'POST',
+					headers: { 'x-forwarded-for': '192.0.2.10' },
+					body,
+				}),
+			)
+			expect(response.status).toBe(400)
+			await expect(response.json()).resolves.toEqual({
+				error: 'INVALID_REQUEST_BODY',
+			})
+			expect(userUpdateReview).not.toHaveBeenCalled()
+			expect(userDeleteReview).not.toHaveBeenCalled()
+		},
+	)
+})

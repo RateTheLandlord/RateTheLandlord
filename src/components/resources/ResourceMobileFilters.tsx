@@ -14,7 +14,6 @@ import ComboBox from '@/components/reviews/ui/Combobox'
 import { countryOptions } from '@/util/helpers/getCountryCodes'
 import { useAppDispatch, useAppSelector } from '@/redux/hooks'
 import {
-	clearResourceFilters,
 	updateResourceCity,
 	updateResourceCountry,
 	updateResourceSearch,
@@ -31,7 +30,7 @@ interface FiltersProps {
 	cityFilter: Options | null
 	cityOptions: Options[]
 	stateOptions: Options[]
-	updateParams: () => void
+	updateParams: (action: 'apply' | 'clear') => void
 }
 
 export default function ResourceMobileFilters({
@@ -123,7 +122,7 @@ export default function ResourceMobileFilters({
 									<div className='w-full pt-2'>
 										<button
 											onClick={() => {
-												updateParams()
+												updateParams('apply')
 												setMobileFiltersOpen(false)
 											}}
 											className='bg-primary w-full rounded-lg py-2 text-white'
@@ -133,10 +132,10 @@ export default function ResourceMobileFilters({
 									</div>
 									<div className='flex w-full justify-end pt-2'>
 										<ButtonLight
+											type='button'
 											onClick={() => {
-												dispatch(clearResourceFilters())
+												updateParams('clear')
 												setMobileFiltersOpen(false)
-												updateParams()
 											}}
 										>
 											{t('clear')}

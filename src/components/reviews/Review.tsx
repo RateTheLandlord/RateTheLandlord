@@ -6,16 +6,13 @@ import {
 	updateSearch,
 	updateZip,
 } from '@/redux/query/querySlice'
+import BrowseResults from '../ui/BrowseResults'
+import useInfiniteScroll from '@/util/hooks/useInfiniteScroll'
 import { fetchFilterOptions } from '@/util/helpers/fetchFilterOptions'
 import { fetchReviews } from '@/util/helpers/fetchReviews'
 import { sortOptions } from '@/util/helpers/filterOptions'
-import useInfiniteScroll from '@/util/hooks/useInfiniteScroll'
 import useScreenWidth from '@/util/hooks/useScreenWidth'
-import {
-	UserReview as IReview,
-	Options,
-	SortOptions,
-} from '@/util/interfaces/Interfaces'
+import { Options, SortOptions } from '@/util/interfaces/Interfaces'
 import { Tab, TabGroup, TabList, TabPanel, TabPanels } from '@headlessui/react'
 import { useTranslations } from 'next-intl'
 import posthog from 'posthog-js'
@@ -26,15 +23,6 @@ import ButtonLight from '../ui/ButtonLight'
 import StateInfo from './components/StateInfo'
 import MobileReviewFilters from './MobileReviewFilters'
 import ReviewTable from './ReviewTable'
-
-export interface ReviewsResponse {
-	reviews: IReview[]
-	total: number
-	countries: string[]
-	cities: string[]
-	zips: string[]
-	limit: number
-}
 
 export type ISortOptions =
 	'az' | 'za' | 'new' | 'old' | 'high' | 'low' | undefined
@@ -168,7 +156,12 @@ const Review = ({ view, affiliate, setLocationOpen }: ReviewProps) => {
 		}
 	}, [selectedIndex])
 
-	const { reviews, isLoading: isLoadingHook } = useInfiniteScroll<IReview>({
+	const {
+		items: reviews,
+		isLoading: isLoadingHook,
+		failed,
+		retry,
+	} = useInfiniteScroll({
 		fetchData: fetchReviews,
 		queryParams,
 		offset: 150,
@@ -348,19 +341,14 @@ const Review = ({ view, affiliate, setLocationOpen }: ReviewProps) => {
 										onClear={() => handleClearFilters('desktop')}
 									/>
 
-									{!reviews.length && !isLoadingHook ? (
-										<div className='mx-auto flex w-full max-w-7xl flex-auto flex-col justify-center p-6'>
-											<h1 className='mt-4 text-3xl text-gray-900 sm:text-5xl'>
-												No results found
-											</h1>
-											<p className='mt-6 text-base leading-7 text-gray-600'>
-												Sorry, we couldn&apos;t find any results for those
-												filters.
-											</p>
-										</div>
-									) : (
+									<BrowseResults
+										empty={!reviews.length}
+										isLoading={isLoadingHook}
+										failed={failed}
+										retry={retry}
+									>
 										<ReviewTable data={reviews} isLoading={isLoadingHook} />
-									)}
+									</BrowseResults>
 								</div>
 							</TabPanel>
 

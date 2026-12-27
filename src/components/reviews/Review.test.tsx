@@ -1,7 +1,8 @@
 /**
  * @jest-environment jsdom
  */
-import { render } from '@/test-utils'
+import { render, screen, fireEvent } from '@/test-utils'
+import { fetchReviews } from '@/util/helpers/fetchReviews'
 import '@testing-library/jest-dom'
 import Review from './Review'
 import { axe, toHaveNoViolations } from 'jest-axe'
@@ -13,7 +14,8 @@ expect.extend(toHaveNoViolations)
 
 jest.mock('@/util/helpers/fetchReviews', () => ({
 	fetchReviews: jest.fn().mockResolvedValue({
-		reviews: [
+		total: 1,
+		items: [
 			{
 				id: 1,
 				landlord: 'John Doe',
@@ -70,4 +72,16 @@ describe('Review Component', () => {
 		const result = await axe(container)
 		expect(result).toHaveNoViolations()
 	})
+})
+
+it('offers a retry when reviews fail and a separate empty state on success', async () => {
+	jest
+		.mocked(fetchReviews)
+		.mockRejectedValueOnce(new Error('offline'))
+		.mockResolvedValueOnce({ items: [], total: 0 })
+	render(<Review view={undefined} setLocationOpen={jest.fn()} />)
+	await screen.findByRole('alert')
+	expect(screen.queryByText('filters.no-results')).not.toBeInTheDocument()
+	fireEvent.click(screen.getByText('filters.retry'))
+	await screen.findByText('filters.no-results')
 })

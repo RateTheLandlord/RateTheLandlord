@@ -9,7 +9,7 @@ import {
 import { XMarkIcon } from '@heroicons/react/24/outline'
 import { Options } from '@/util/interfaces/Interfaces'
 import { useAppDispatch, useAppSelector } from '@/redux/hooks'
-import { clearFilters, updateSearch, updateZip } from '@/redux/query/querySlice'
+import { updateSearch, updateZip } from '@/redux/query/querySlice'
 import ButtonLight from '../ui/ButtonLight'
 import ComboBox from '../reviews/ui/Combobox'
 import SearchBar from '../reviews/ui/Searchbar'
@@ -20,7 +20,7 @@ interface FiltersProps {
 	setMobileFiltersOpen: (bool: boolean) => void
 	zipFilter: Options | null
 	zipOptions?: Options[]
-	updateParams: () => void
+	updateParams: (action: 'apply' | 'clear') => void
 }
 
 export default function CityMobileFilters({
@@ -101,23 +101,23 @@ export default function CityMobileFilters({
 									<div className='w-full pt-2'>
 										<button
 											onClick={() => {
-												updateParams()
+												updateParams('apply')
 												setMobileFiltersOpen(false)
 											}}
 											className='bg-primary w-full rounded-lg py-2 text-white'
 										>
-											Apply Filters
+											{t('update')}
 										</button>
 									</div>
 									<div className='flex w-full justify-end pt-2'>
 										<ButtonLight
+											type='button'
 											onClick={() => {
-												dispatch(clearFilters())
+												updateParams('clear')
 												setMobileFiltersOpen(false)
-												updateParams()
 											}}
 										>
-											Clear Filters
+											{t('clear')}
 										</ButtonLight>
 									</div>
 								</PopoverGroup>

@@ -1,6 +1,8 @@
 {
 	"filters": {
 		"title": "Filters",
+		"load-error": "We couldn’t load the results.",
+		"retry": "Try again",
 		"no-results": "No results found",
 		"no-body": "Sorry, we couldn't find any results for those filters.",
 		"resources": "Search Resources",
