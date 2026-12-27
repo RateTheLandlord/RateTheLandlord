@@ -2,8 +2,9 @@
  * @jest-environment jsdom
  */
 
-import { render } from '@/test-utils'
+import { render, screen } from '@/test-utils'
 import '@testing-library/jest-dom'
+import messages from '@/messages/en-CA/reviews.json'
 import ReviewComponent from './ReviewComponent'
 import { Review } from '@/util/interfaces/Interfaces'
 import { axe, toHaveNoViolations } from 'jest-axe'
@@ -42,27 +43,8 @@ const review: Review = {
 }
 
 describe('ReviewComponent', () => {
-	// TODO Fix This
-	// it('renders review component', () => {
-	// 	render(
-	// 		<Auth0Provider>
-	// 			<ReviewComponent
-	// 				review={review}
-	// 				handleReport={jest.fn()}
-	// 				handleDelete={jest.fn()}
-	// 				handleEdit={jest.fn()}
-	// 			/>
-	// 		</Auth0Provider>,
-	// 	)
-
-	// 	expect(screen.getByText('John Doe')).toBeInTheDocument()
-	// 	expect(screen.getByText('reviews.read-all')).toBeInTheDocument()
-	// 	expect(screen.getByText('New York, NY, US, 10001')).toBeInTheDocument()
-	// 	expect(screen.getByText('Great place to live!')).toBeInTheDocument()
-	// })
-
-	it('Should not have a11y violation', async () => {
-		const { container } = render(
+	const renderReview = () =>
+		render(
 			<ReviewComponent
 				review={review}
 				i={1}
@@ -70,7 +52,27 @@ describe('ReviewComponent', () => {
 				handleUserDelete={jest.fn()}
 				handleUserEdit={jest.fn()}
 			/>,
+			{ messages },
 		)
+
+	it('links the landlord and city and shows the written review', () => {
+		renderReview()
+		expect(
+			screen.getByRole('link', { name: 'John Doe Read all reviews' }),
+		).toHaveAttribute('href', '/landlord/John%20Doe')
+		// The mobile and desktop layouts each render a location link.
+		const locations = screen.getAllByRole('link', {
+			name: 'New York, NY, US, 10001',
+		})
+		expect(locations).toHaveLength(2)
+		for (const location of locations) {
+			expect(location).toHaveAttribute('href', '/cities/US/NY/New%20York')
+		}
+		expect(screen.getByText(review.review)).toBeVisible()
+	})
+
+	it('has no a11y violations', async () => {
+		const { container } = renderReview()
 		const result = await axe(container)
 		expect(result).toHaveNoViolations()
 	})
