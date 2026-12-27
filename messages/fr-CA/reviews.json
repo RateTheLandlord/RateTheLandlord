@@ -99,14 +99,16 @@
 		"request-failed": "Nous n’avons pas pu traiter votre demande. Veuillez réessayer."
 	},
 	"user-edit": {
+		"location-readonly": "Vous ne pouvez pas changer le lieu en modifiant votre avis.",
+		"success": "Votre avis a été mis à jour.",
 		"edit": "Modifier l'avis",
 		"landlord": "Propriétaire",
 		"country": "Pays",
 		"city": "Ville",
 		"state": "État / province",
 		"zip": "Zip / code postal",
-		"rent": "Louer",
-		"review": "Examen",
+		"rent": "Loyer",
+		"review": "Avis",
 		"user-code": "Code de l'utilisateur",
 		"enter-code": "Entrez le code utilisateur fourni après la création de l'avis.",
 		"submit": "Soumettre",

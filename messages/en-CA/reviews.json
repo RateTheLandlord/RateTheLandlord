@@ -98,6 +98,8 @@
 		"request-failed": "We couldn’t complete your request. Please try again."
 	},
 	"user-edit": {
+		"location-readonly": "You can’t change the location when editing a review.",
+		"success": "Success!",
 		"edit": "Edit Review",
 		"landlord": "Landlord",
 		"country": "Country",
