@@ -1,7 +1,7 @@
 /**
  * @jest-environment jsdom
  */
-import { render } from '@/test-utils'
+import { render, screen } from '@/test-utils'
 import '@testing-library/jest-dom'
 import ResourceMobileFilters from './ResourceMobileFilters'
 import { axe, toHaveNoViolations } from 'jest-axe'
@@ -20,8 +20,10 @@ describe('ResourceMobileFilters', () => {
 	}
 
 	it('Should not have a11y violation', async () => {
-		const { container } = render(<ResourceMobileFilters {...defaultProps} />)
-		const result = await axe(container)
+		render(<ResourceMobileFilters {...defaultProps} />)
+		const result = await axe(
+			screen.getByRole('dialog', { name: 'filters.title' }),
+		)
 		expect(result).toHaveNoViolations()
 	})
 })
