@@ -14,7 +14,8 @@ jest.mock('@/util/helpers/fetchReviews')
 
 jest.mock('@/util/helpers/fetchReviews', () => ({
 	fetchReviews: jest.fn().mockResolvedValue({
-		reviews: [
+		total: 1,
+		items: [
 			{
 				id: 1,
 				landlord: 'John Doe',

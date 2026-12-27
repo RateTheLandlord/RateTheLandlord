@@ -1,7 +1,7 @@
 /**
  * @jest-environment jsdom
  */
-import { render, screen, fireEvent } from '@/test-utils'
+import { render, screen } from '@/test-utils'
 import '@testing-library/jest-dom'
 import InfiniteScroll from './InfiniteScrollResources'
 import { Resource } from '@/util/interfaces/Interfaces'
@@ -41,10 +41,8 @@ describe('InfiniteScroll', () => {
 		render(
 			<InfiniteScroll
 				data={mockData}
-				setPage={jest.fn()}
-				hasMore={true}
+
 				isLoading={false}
-				setIsLoading={jest.fn()}
 			/>,
 		)
 
@@ -52,36 +50,12 @@ describe('InfiniteScroll', () => {
 		expect(screen.getByText('Resource 2')).toBeInTheDocument()
 	})
 
-	it('calls setPage when scrolled to the bottom', () => {
-		const setPage = jest.fn()
-		const setIsLoading = jest.fn()
-
-		render(
-			<InfiniteScroll
-				data={mockData}
-				setPage={setPage}
-				hasMore={true}
-				isLoading={false}
-				setIsLoading={setIsLoading}
-			/>,
-		)
-
-		fireEvent.scroll(window, {
-			target: { scrollY: document.body.offsetHeight },
-		})
-
-		expect(setIsLoading).toHaveBeenCalledWith(true)
-		expect(setPage).toHaveBeenCalled()
-	})
-
 	it('shows the spinner when loading', () => {
 		render(
 			<InfiniteScroll
 				data={mockData}
-				setPage={jest.fn()}
-				hasMore={true}
+
 				isLoading={true}
-				setIsLoading={jest.fn()}
 			/>,
 		)
 
@@ -91,10 +65,8 @@ describe('InfiniteScroll', () => {
 		const { container } = render(
 			<InfiniteScroll
 				data={mockData}
-				setPage={jest.fn()}
-				hasMore={true}
+
 				isLoading={false}
-				setIsLoading={jest.fn()}
 			/>,
 		)
 		const result = await axe(container)

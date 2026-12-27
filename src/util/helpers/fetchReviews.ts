@@ -1,64 +1,48 @@
-import { QueryParams, ReviewsResponse } from '@/components/reviews/Review'
-import { ResourceResponse } from '../interfaces/Interfaces'
-import { ResourceQuery } from '@/lib/tenantResource/Types'
+import type { QueryParams } from '@/components/reviews/Review'
+import type { Resource, UserReview } from '../interfaces/Interfaces'
+import type { ResourceQuery } from '@/lib/tenantResource/Types'
 
-export async function fetchReviews(queryParams?: QueryParams) {
-	const url = `/api/review/get-reviews`
+async function fetchPage<T>(
+	url: string,
+	field: 'reviews' | 'resources',
+	queryParams: QueryParams | ResourceQuery,
+) {
+	const response = await fetch(url, {
+		method: 'POST',
+		headers: { 'Content-Type': 'application/json' },
+		body: JSON.stringify({ queryParams }),
+	})
+	if (!response.ok) throw new Error('Unable to load results')
 
-	try {
-		const response = await fetch(url, {
-			method: 'POST',
-			headers: {
-				'Content-Type': 'application/json',
-			},
-			body: JSON.stringify({ queryParams }),
-		})
-
-		if (!response.ok) {
-			throw new Error('Network response was not ok')
-		}
-
-		const data: ReviewsResponse = (await response.json()) as ReviewsResponse
-		return data
-	} catch {
-		console.error('Error fetching reviews')
-		return {
-			reviews: [],
-			total: 0,
-			requestFailed: true,
-		}
+	const data = (await response.json()) as Record<string, unknown>
+	const items = data[field]
+	const total =
+		typeof data.total === 'string' && /^\d+$/.test(data.total)
+			? Number(data.total)
+			: data.total
+	if (
+		!Array.isArray(items) ||
+		typeof total !== 'number' ||
+		!Number.isSafeInteger(total) ||
+		total < 0
+	) {
+		throw new Error('Invalid results')
 	}
+	return { items: items as T[], total }
 }
 
-export async function fetchResources(
-	queryParams?: ResourceQuery,
-): Promise<ResourceResponse> {
-	const url = `/api/tenant-resources/get-resources`
+export function fetchReviews(queryParams: QueryParams) {
+	return fetchPage<UserReview>(
+		'/api/review/get-reviews',
+		'reviews',
+		queryParams,
+	)
+}
 
-	try {
-		const response = await fetch(url, {
-			method: 'POST',
-			headers: {
-				'Content-Type': 'application/json',
-			},
-			body: JSON.stringify({ queryParams }),
-		})
-
-		if (!response.ok) {
-			throw new Error('Network response was not ok')
-		}
-
-		const data: ResourceResponse = (await response.json()) as ResourceResponse
-		return data
-	} catch {
-		console.error('Error fetching Resources')
-		return {
-			resources: [],
-			total: '1',
-			countries: [],
-			limit: 25,
-			states: [],
-			cities: [],
-		}
-	}
+export function fetchResources(queryParams: ResourceQuery) {
+	return fetchPage<Resource>(
+		'/api/tenant-resources/get-resources',
+		'resources',
+		queryParams,
+	)
 }

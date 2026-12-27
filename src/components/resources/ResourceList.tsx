@@ -1,17 +1,15 @@
 'use client'
 
 import { sortOptions } from '@/util/helpers/filterOptions'
-import {
-	Resource,
-	ResourceResponse,
-	SortOptions,
-} from '@/util/interfaces/Interfaces'
-import { useEffect, useMemo, useState } from 'react'
+import { ResourceResponse, SortOptions } from '@/util/interfaces/Interfaces'
+import { useMemo, useState } from 'react'
 import { getCityOptions, getStateOptions } from '../reviews/functions'
 import InfiniteScroll from './InfiniteScrollResources'
 import { useAppDispatch, useAppSelector } from '@/redux/hooks'
 import ResourceFilters from './ResourceFilters'
 import { updateResourceActiveFilters } from '@/redux/resourceQuery/resourceQuerySlice'
+import BrowseResults from '../ui/BrowseResults'
+import useInfiniteScroll from '@/util/hooks/useInfiniteScroll'
 import { fetchResources } from '@/util/helpers/fetchReviews'
 import ResourceMobileFilters from './ResourceMobileFilters'
 import ButtonLight from '../ui/ButtonLight'
@@ -32,10 +30,6 @@ export default function ResourceList({ data }: { data: ResourceResponse }) {
 	)
 
 	// State
-	const [page, setPage] = useState<number>(1)
-	const [hasMore, setHasMore] = useState(true) // Track if there is more content to load
-	const [isLoading, setIsLoading] = useState(false)
-	const [resources, setResources] = useState<Resource[]>(data?.resources || [])
 	const [mobileFiltersOpen, setMobileFiltersOpen] = useState<boolean>(false)
 
 	// Query
@@ -61,47 +55,19 @@ export default function ResourceList({ data }: { data: ResourceResponse }) {
 		dispatch(
 			updateResourceActiveFilters([stateFilter, countryFilter, cityFilter]),
 		)
-		setPage(1)
 		setQueryParams(params)
 	}
 
-	useEffect(() => {
-		const fetchData = async () => {
-			setIsLoading(true)
-			try {
-				const moreData = await fetchResources({ page, ...queryParams })
-
-				setResources((prevReviews) => {
-					if (page === 1) {
-						// Initial fetch
-						return [...moreData.resources]
-					} else {
-						// If page changed or neither page nor other query parameters changed, append new reviews
-						return [...prevReviews, ...moreData.resources]
-					}
-				})
-
-				if (
-					moreData.resources.length <= 0 ||
-					resources.length >= Number(moreData.total)
-				) {
-					setHasMore(false)
-				} else {
-					setHasMore(true)
-				}
-			} catch {
-				console.error('Error fetching reviews')
-			} finally {
-				setIsLoading(false)
-			}
-		}
-		fetchData().catch(() => console.error('Failed to Resource Data'))
-	}, [queryParams, page, resources.length])
-
-	// Reset hasMore when queryParams change
-	useEffect(() => {
-		setHasMore(true)
-	}, [queryParams])
+	const {
+		items: resources,
+		isLoading,
+		failed,
+		retry,
+	} = useInfiniteScroll({
+		fetchData: fetchResources,
+		queryParams,
+		initialData: { items: data.resources, total: Number(data.total) },
+	})
 
 	// Filtering Options
 	const cityOptions = useMemo(
@@ -148,24 +114,14 @@ export default function ResourceList({ data }: { data: ResourceResponse }) {
 							updateParams={updateParams}
 						/>
 
-						{!resources.length ? (
-							<div className='mx-auto flex w-full max-w-7xl flex-auto flex-col justify-center p-6'>
-								<h1 className='mt-4 text-3xl text-gray-900 sm:text-5xl'>
-									{t('no-results')}
-								</h1>
-								<p className='mt-6 text-base leading-7 text-gray-600'>
-									{t('no-body')}
-								</p>
-							</div>
-						) : (
-							<InfiniteScroll
-								data={resources}
-								setPage={setPage}
-								hasMore={hasMore}
-								isLoading={isLoading}
-								setIsLoading={setIsLoading}
-							/>
-						)}
+						<BrowseResults
+							empty={!resources.length}
+							isLoading={isLoading}
+							failed={failed}
+							retry={retry}
+						>
+							<InfiniteScroll data={resources} isLoading={isLoading} />
+						</BrowseResults>
 					</div>
 				</div>
 			</div>

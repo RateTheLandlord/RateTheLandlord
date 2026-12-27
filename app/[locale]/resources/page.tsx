@@ -1,5 +1,4 @@
 import type { Metadata } from 'next'
-import { notFound } from 'next/navigation'
 import ResourceList from '@/components/resources/ResourceList'
 import ResourcesContribution from '@/components/resources/ResourcesContribution'
 import AdsComponent, { AD_UNITS } from '@/components/adsense/Adsense'
@@ -30,8 +29,8 @@ export async function generateMetadata({
 }
 
 export default async function ResourcesPage() {
-	const resources = await getResources({})
-	if (!resources?.resources.length) notFound()
+	const resources = await getResources({ sort: 'new' })
+	if (!resources) throw new Error('Unable to load resources')
 
 	const data = JSON.parse(JSON.stringify(resources)) as ResourceResponse
 

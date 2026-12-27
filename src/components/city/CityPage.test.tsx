@@ -1,7 +1,7 @@
 /**
  * @jest-environment jsdom
  */
-import { render, screen } from '@/test-utils'
+import { render, screen, fireEvent } from '@/test-utils'
 import CityPage from './CityPage'
 import { Provider } from 'react-redux'
 import { store } from '@/redux/store'
@@ -58,4 +58,26 @@ describe('CityPage', () => {
 		const result = await axe(container)
 		expect(result).toHaveNoViolations()
 	})
+})
+
+it('distinguishes an invalid response from an empty city search', async () => {
+	const original = globalThis.fetch
+	globalThis.fetch = jest
+		.fn()
+		.mockResolvedValueOnce({ ok: true, json: () => Promise.resolve({}) })
+		.mockResolvedValueOnce({
+			ok: true,
+			json: () => Promise.resolve({ reviews: [], total: 0 }),
+		})
+	try {
+		render(
+			<CityPage city='Toronto' state='Ontario' country='CA' data={mockData} />,
+		)
+		await screen.findByRole('alert')
+		expect(screen.queryByText('filters.no-results')).not.toBeInTheDocument()
+		fireEvent.click(screen.getByText('filters.retry'))
+		await screen.findByText('filters.no-results')
+	} finally {
+		globalThis.fetch = original
+	}
 })

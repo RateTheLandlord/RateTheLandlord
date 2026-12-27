@@ -1,3 +1,4 @@
+import { parseJsonObject } from '@/util/parseJsonObject'
 import { userUpdateReview } from '@/lib/review/mutations/userUpdateReview'
 import { REVIEW_TEXT_LIMIT } from '@/lib/review/submission'
 import { handleCorsPreflight, withCors } from '@/util/routeHandlerCors'
@@ -58,8 +59,8 @@ export async function POST(request: Request) {
 	if (limited) return withCors(request, limited)
 
 	try {
-		const body: unknown = await request.json()
-		if (!isRecord(body)) {
+		const body = await parseJsonObject(request)
+		if (!body) {
 			return withCors(
 				request,
 				Response.json({ error: 'INVALID_REQUEST_BODY' }, { status: 400 }),

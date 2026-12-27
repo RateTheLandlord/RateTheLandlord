@@ -1,4 +1,3 @@
-import { useState, useEffect, Dispatch, SetStateAction } from 'react'
 import { Resource } from '@/util/interfaces/Interfaces'
 import { countryName } from '@/util/helpers/getCountryCodes'
 import Spinner from '../ui/Spinner'
@@ -6,45 +5,11 @@ import { useTranslations } from 'next-intl'
 
 interface IProps {
 	data: Resource[]
-	setPage: Dispatch<SetStateAction<number>>
-	hasMore: boolean
 	isLoading: boolean
-	setIsLoading: Dispatch<SetStateAction<boolean>>
 }
 
-function InfiniteScroll({
-	data,
-	setPage,
-	hasMore,
-	isLoading,
-	setIsLoading,
-}: IProps) {
+function InfiniteScroll({ data, isLoading }: IProps) {
 	const t = useTranslations('resources')
-	const [content, setContent] = useState<Resource[]>([]) // Store loaded content: ;
-	// Add a scroll event listener
-	useEffect(() => {
-		const handleScroll = () => {
-			if (
-				window.innerHeight + window.scrollY >= document.body.offsetHeight &&
-				!isLoading &&
-				hasMore
-			) {
-				setIsLoading(true)
-				// Fetch more content here
-				// Update state with the loaded content and adjust page, hasMore, isLoading accordingly
-				setPage((page) => page + 1)
-			}
-		}
-		window.addEventListener('scroll', handleScroll)
-		return () => window.removeEventListener('scroll', handleScroll)
-	}, [isLoading, hasMore, setIsLoading, setPage])
-
-	// Fetch initial content when the component mounts
-	useEffect(() => {
-		// Fetch initial content here
-		// Update state with the loaded content and adjust hasMore, isLoading accordingly
-		setContent(data)
-	}, [data])
 
 	return (
 		<div className='w-full px-4'>
@@ -52,7 +17,7 @@ function InfiniteScroll({
 				role='list'
 				className='mt-4 grid grid-cols-1 gap-x-6 gap-y-8 lg:grid-cols-3 xl:gap-x-8'
 			>
-				{content.map((resource) => (
+				{data.map((resource) => (
 					<li
 						key={resource.id}
 						className='overflow-hidden rounded-xl border border-gray-200 hover:border-teal-500'

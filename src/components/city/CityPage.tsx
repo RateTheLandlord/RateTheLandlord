@@ -1,10 +1,7 @@
 'use client'
 
 import { useMemo, useState } from 'react'
-import {
-	UserReview as IReview,
-	SortOptions,
-} from '@/util/interfaces/Interfaces'
+import { SortOptions } from '@/util/interfaces/Interfaces'
 import ButtonLight from '../ui/ButtonLight'
 import { sortOptions } from '@/util/helpers/filterOptions'
 import AdsComponent, { AD_UNITS } from '../adsense/Adsense'
@@ -12,13 +9,14 @@ import CityFilters from './CityFilters'
 import CityMobileFilters from './CityMobileFilters'
 import { getZipOptions } from '../reviews/functions'
 import { useAppSelector } from '@/redux/hooks'
+import BrowseResults from '../ui/BrowseResults'
+import useInfiniteScroll from '@/util/hooks/useInfiniteScroll'
 import { fetchReviews } from '@/util/helpers/fetchReviews'
 import CityInfo from './CityInfo'
 import { Tab, TabGroup, TabList, TabPanel, TabPanels } from '@headlessui/react'
 import AnalyticsComponent from '../analytics/Analytics'
 import { ICityReviews } from '@/lib/review/types/Review'
 import { useTranslations } from 'next-intl'
-import useInfiniteScroll from '@/util/hooks/useInfiniteScroll'
 import ReviewTable from '../reviews/ReviewTable'
 
 interface IProps {
@@ -71,7 +69,12 @@ const CityPage = ({ city, state, country, data }: IProps) => {
 		}
 	}
 
-	const { reviews, isLoading: isLoadingHook } = useInfiniteScroll<IReview>({
+	const {
+		items: reviews,
+		isLoading: isLoadingHook,
+		failed,
+		retry,
+	} = useInfiniteScroll({
 		fetchData: fetchReviews,
 		queryParams,
 		offset: 150,
@@ -140,19 +143,14 @@ const CityPage = ({ city, state, country, data }: IProps) => {
 									updateParams={updateParams}
 									loading={isLoadingHook}
 								/>
-								{!reviews.length && !isLoadingHook ? (
-									<div className='mx-auto flex w-full max-w-7xl flex-auto flex-col justify-center p-6'>
-										<h1 className='mt-4 text-3xl text-gray-900 sm:text-5xl'>
-											No results found
-										</h1>
-										<p className='mt-6 text-base leading-7 text-gray-600'>
-											Sorry, we couldn&apos;t find any results for those
-											filters.
-										</p>
-									</div>
-								) : (
+								<BrowseResults
+									empty={!reviews.length}
+									isLoading={isLoadingHook}
+									failed={failed}
+									retry={retry}
+								>
 									<ReviewTable data={reviews} isLoading={isLoadingHook} />
-								)}
+								</BrowseResults>
 							</div>
 						</TabPanel>
 						<TabPanel>

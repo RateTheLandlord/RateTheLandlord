@@ -1,9 +1,7 @@
+import { parseJsonObject } from '@/util/parseJsonObject'
 import { userDeleteReview } from '@/lib/review/mutations/userDeleteReview'
 import { handleCorsPreflight, withCors } from '@/util/routeHandlerCors'
 import { checkRouteRateLimit } from '@/lib/rateLimiting/checkRouteRateLimit'
-
-const isRecord = (value: unknown): value is Record<string, unknown> =>
-	typeof value === 'object' && value !== null && !Array.isArray(value)
 
 export function OPTIONS(request: Request) {
 	return handleCorsPreflight(request)!
@@ -14,8 +12,8 @@ export async function POST(request: Request) {
 	if (limited) return withCors(request, limited)
 
 	try {
-		const body: unknown = await request.json()
-		if (!isRecord(body)) {
+		const body = await parseJsonObject(request)
+		if (!body) {
 			return withCors(
 				request,
 				Response.json({ error: 'INVALID_REQUEST_BODY' }, { status: 400 }),
