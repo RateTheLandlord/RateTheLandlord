@@ -73,4 +73,8 @@ Enable **Cookieless tracking** under **PostHog → Project settings → Web anal
 
 Pageview and event URLs identify the localized page category. Dynamic landlords, cities and postal codes, queries and hashes are omitted. Browser capture permits a short list of coarse properties and disables session replay, autocapture and person profiles. [Browser setup](../src/components/postHog/browserAnalytics.ts)
 
+The filter sets `$host` from the current site and uses the same coarse path for `$pathname` and `$current_url`. Only cookieless events include `$raw_user_agent`. PostHog needs the host and user agent to process these events. For referral attribution, an empty browser referrer maps to `$direct`. Recognized public sources map to a domain and root URL. Other referrers are omitted. The SDK does not persist the referrer.
+
+After deployment, decline analytics in a clean browser, navigate to another page and reload. Verify that `cookies_declined` and `$pageview` appear in Trends, then check [ingestion warnings](https://eu.posthog.com/project/27084/health/ingestion) for new `cookieless_missing_user_agent` or `cookieless_missing_host` occurrences. Live events alone cannot confirm successful ingestion.
+
 Production submits `review_saved` and `review_spam_blocked` through the Node SDK after the response, using the same project configuration. The SDK generates a distinct ID for each event and skips person profiles. Use event counts for server outcomes and the browser events for the user funnel. Search results and report outcomes carry counts or predefined categories. [Server setup](../src/lib/analytics/captureServerEvent.ts)

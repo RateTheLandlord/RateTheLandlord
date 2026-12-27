@@ -92,6 +92,13 @@ it('starts once, waits for a choice, and enters cookieless mode before capturing
 	}
 	expect(
 		filterBrowserEvent({
+			uuid: 'stale',
+			event: '$pageview',
+			properties: { distinct_id: 'previous-id' },
+		}),
+	).toBeNull()
+	expect(
+		filterBrowserEvent({
 			uuid: 'test',
 			event: '$pageview',
 			properties: {
@@ -109,7 +116,12 @@ it('starts once, waits for a choice, and enters cookieless mode before capturing
 			token: 'test-posthog',
 			$cookieless_mode: true,
 			$process_person_profile: false,
+			$raw_user_agent: navigator.userAgent,
+			$host: 'localhost',
+			$pathname: '/fr-CA/zips',
 			$current_url: 'http://localhost/fr-CA/zips',
+			$referrer: '$direct',
+			$referring_domain: '$direct',
 			result_count: 3,
 		},
 	})
