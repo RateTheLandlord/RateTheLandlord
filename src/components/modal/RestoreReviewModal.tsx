@@ -1,6 +1,4 @@
-import { Review } from '@/util/interfaces/Interfaces'
-import { useUser } from '@auth0/nextjs-auth0/client'
-import dayjs from 'dayjs'
+import type { DeletedReview } from '@/util/interfaces/Interfaces'
 import { useState } from 'react'
 import { toast } from 'react-toastify'
 import Button from '../ui/Button'
@@ -12,7 +10,7 @@ const RestoreReviewModal = ({
 	selectedReview,
 }: {
 	onClose: () => void
-	selectedReview: Review
+	selectedReview: DeletedReview
 }) => {
 	const landlord = selectedReview?.landlord || ''
 
@@ -21,18 +19,13 @@ const RestoreReviewModal = ({
 	)
 	const restored_by = selectedReview?.restored_by || []
 	const review = selectedReview?.review || ''
-	const { user } = useUser()
-	const date = dayjs().format('DD/MM/YYYY')
 
 	const onSubmitRestoreReview = () => {
 		const restoredReview = {
-			...selectedReview,
-			restore_date: date,
+			action: 'restore',
+			id: selectedReview.id,
+			delete_date: selectedReview.delete_date,
 			restore_reason: restoreReason,
-			restored_by: [`${user?.admin_id as string} on ${date}`, ...restored_by],
-			delete_date: null,
-			delete_reason: null,
-			deleted_by: null,
 		}
 		if (selectedReview) {
 			fetch('/api/review/edit-review', {
@@ -117,8 +110,12 @@ const RestoreReviewModal = ({
 					</div>
 				</div>
 				<div className='mt-5 gap-2 sm:mt-4 sm:flex sm:flex-row-reverse'>
-					<Button onClick={() => onSubmitRestoreReview()}>Submit</Button>
-					<ButtonLight onClick={onClose}>Cancel</ButtonLight>
+					<Button label='Restore review' onClick={onSubmitRestoreReview}>
+						Restore review
+					</Button>
+					<ButtonLight type='button' onClick={onClose}>
+						Cancel
+					</ButtonLight>
 				</div>
 			</>
 		</ModalShell>

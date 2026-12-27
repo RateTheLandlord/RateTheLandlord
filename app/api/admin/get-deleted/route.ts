@@ -10,6 +10,7 @@ export const OPTIONS = auth0.withApiAuthRequired((request: Request) =>
 
 export const GET = auth0.withApiAuthRequired(async (request: Request) => {
 	const { response, authorized } = await getAdminRouteAuth()
+	response.headers.set('Cache-Control', 'private, no-store')
 	if (!authorized) {
 		return withCors(
 			request,

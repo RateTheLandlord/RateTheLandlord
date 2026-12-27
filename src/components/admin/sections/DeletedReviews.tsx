@@ -1,5 +1,4 @@
-import { Review } from '@/util/interfaces/Interfaces'
-import { useEffect, useState } from 'react'
+import type { DeletedReview } from '@/util/interfaces/Interfaces'
 import useSWR from 'swr'
 import { fetcher } from '@/util/helpers/fetcher'
 import Spinner from '@/components/ui/Spinner'
@@ -9,28 +8,17 @@ import { useModal } from '@/components/modal/ModalContext'
 const DeletedReviews = () => {
 	const { openModal } = useModal()
 
-	const [deletedReviews, setDeletedReviews] = useState<Array<Review>>([])
-
-	const { data: reviews, error } = useSWR<Array<Review>, unknown>(
+	const { data: reviews, error } = useSWR<DeletedReview[], unknown>(
 		'/api/admin/get-deleted',
 		fetcher,
 	)
 
-	useEffect(() => {
-		if (reviews) {
-			if (reviews.length) {
-				const sorted = reviews.sort((a, b) =>
-					dayjs(a.delete_date).isValid() && dayjs(b.delete_date).isValid()
-						? dayjs(a.delete_date).valueOf() - dayjs(b.delete_date).valueOf()
-						: 0,
-				)
-				setDeletedReviews([...sorted])
-			}
-		}
-	}, [reviews])
-
 	if (error) return <div>failed to load</div>
 	if (!reviews) return <Spinner />
+
+	const deletedReviews = [...reviews].sort(
+		(a, b) => dayjs(a.delete_date).valueOf() - dayjs(b.delete_date).valueOf(),
+	)
 
 	return (
 		<div className='container flex w-full flex-wrap justify-center'>

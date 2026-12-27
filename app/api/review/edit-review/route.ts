@@ -1,4 +1,5 @@
 import { auth0 } from '@/lib/auth0'
+import { restoreReview } from '@/lib/review/mutations/adminDeleteReview'
 import { updateReview } from '@/lib/review/mutations/adminUpdateReview'
 import {
 	Message,
@@ -32,7 +33,11 @@ export const OPTIONS = auth0.withApiAuthRequired((request: Request) =>
 export const POST = auth0.withApiAuthRequired(async (request: Request) => {
 	const authResponse = new NextResponse()
 	try {
-		const { response: adminResponse, authorized } = await getAdminRouteAuth()
+		const {
+			response: adminResponse,
+			authorized,
+			adminId,
+		} = await getAdminRouteAuth()
 		if (!authorized) {
 			return withCors(
 				request,
@@ -69,7 +74,30 @@ export const POST = auth0.withApiAuthRequired(async (request: Request) => {
 			)
 		}
 
-		const saved = await updateReview(reviewId, body as unknown as Review)
+		let saved: boolean
+		if (body.action === 'restore') {
+			const { delete_date, restore_reason } = body
+			if (
+				typeof delete_date !== 'string' ||
+				!delete_date.trim() ||
+				delete_date.includes('\0') ||
+				(restore_reason !== null &&
+					(typeof restore_reason !== 'string' || restore_reason.includes('\0')))
+			) {
+				return withCors(
+					request,
+					NextResponse.json({ error: 'INVALID_REQUEST_BODY' }, { status: 400 }),
+				)
+			}
+			saved = await restoreReview(
+				reviewId,
+				delete_date,
+				restore_reason,
+				adminId || 'Admin',
+			)
+		} else {
+			saved = await updateReview(reviewId, body as unknown as Review)
+		}
 		const result: UserUpdateReviewResponse = {
 			success: saved,
 			message: saved ? Message.SUCCESS : Message.NOT_FOUND,

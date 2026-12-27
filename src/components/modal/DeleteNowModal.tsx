@@ -1,4 +1,4 @@
-import { Review } from '@/util/interfaces/Interfaces'
+import type { DeletedReview } from '@/util/interfaces/Interfaces'
 import { toast } from 'react-toastify'
 import Button from '../ui/Button'
 import ButtonLight from '../ui/ButtonLight'
@@ -9,7 +9,7 @@ const DeleteNow = ({
 	selectedReview,
 }: {
 	onClose: () => void
-	selectedReview: Review
+	selectedReview: DeletedReview
 }) => {
 	const landlord = selectedReview?.landlord || ''
 
@@ -26,7 +26,7 @@ const DeleteNow = ({
 				body: JSON.stringify({ id: selectedReview.id }),
 			})
 				.then((result) => {
-					if (!result) {
+					if (!result.ok) {
 						throw new Error()
 					}
 				})
@@ -81,13 +81,16 @@ const DeleteNow = ({
 				</div>
 				<div className='mt-5 gap-2 sm:mt-4 sm:flex sm:flex-row-reverse'>
 					<Button
+						label='DELETE NOW'
 						onClick={() => {
 							void onDeleteReview()
 						}}
 					>
 						DELETE NOW
 					</Button>
-					<ButtonLight onClick={onClose}>Cancel</ButtonLight>
+					<ButtonLight type='button' onClick={onClose}>
+						Cancel
+					</ButtonLight>
 				</div>
 			</>
 		</ModalShell>
