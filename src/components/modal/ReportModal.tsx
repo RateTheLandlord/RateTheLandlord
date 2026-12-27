@@ -1,3 +1,4 @@
+import { REPORT_REVIEW_ACTION } from '@/lib/captcha/reviewActions'
 import { UserReview } from '@/util/interfaces/Interfaces'
 import { Description, DialogTitle } from '@headlessui/react'
 import { useTranslations } from 'next-intl'
@@ -70,7 +71,7 @@ function ReportModal({
 		setIsSubmitting(true)
 		posthog.capture('review_report_submission_attempted', { category })
 		try {
-			const token = await executeRecaptcha('report_modal')
+			const token = await executeRecaptcha(REPORT_REVIEW_ACTION)
 			if (!token) throw new Error('reCAPTCHA token missing')
 
 			stage = 'submission'

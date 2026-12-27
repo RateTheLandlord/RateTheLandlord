@@ -1,3 +1,5 @@
+import { SUBMIT_REVIEW_ACTION } from '@/lib/captcha/reviewActions'
+import { reviewRequirements } from '@/lib/captcha/reviewRequirements'
 import { verifyToken } from '@/lib/captcha/verifyToken'
 import { submitReview } from '@/lib/review/mutations/createReview'
 import { parseReviewSubmission } from '@/lib/review/submission'
@@ -50,7 +52,10 @@ export async function POST(request: Request) {
 	}
 
 	try {
-		const captchaValid = await verifyToken(body.captchaToken)
+		const captchaValid = await verifyToken(
+			body.captchaToken,
+			reviewRequirements(SUBMIT_REVIEW_ACTION),
+		)
 		if (!captchaValid) return Response.json('UNAUTHORIZED', { status: 401 })
 
 		const result = await submitReview(review)
