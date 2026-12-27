@@ -114,9 +114,14 @@ export async function getLandlordSuggestions(
 	landlord: string,
 ): Promise<LandlordSuggestion[]> {
 	if (!landlord) return []
+	// Keep user-supplied underscores, percent signs and backslashes literal in LIKE.
+	const term = landlord
+		.trim()
+		.toLocaleUpperCase()
+		.replace(/[\\%_]/g, '\\$&')
 	const suggestions = await sql<LandlordSuggestion[]>`
     SELECT DISTINCT landlord, state, country_code FROM review WHERE landlord LIKE ${
-			'%' + landlord.toLocaleUpperCase().trim() + '%'
+			'%' + term + '%'
 		} AND ${publicReviewCondition}
      ORDER BY landlord ASC
       LIMIT 10

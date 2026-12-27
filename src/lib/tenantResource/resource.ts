@@ -1,24 +1,15 @@
 import { Resource, ResourcesResponse } from './models/resource'
 import { createResource, updateResource } from './models/resourceDataLayer'
 import sql from '../db'
-import { IResponse, ResourceQuery } from './Types'
+import type { IResponse } from './Types'
+import { parseResourceQuery } from './resourceQuery'
 
 export async function getResources(
-	params: ResourceQuery,
-): Promise<ResourcesResponse> {
-	const {
-		page: pageNumber = 1,
-		limit: limitParam = 25,
-		search,
-		sort,
-		state,
-		country,
-		city,
-	} = params
-
-	const limit = limitParam ? limitParam : 25
-
-	const offset = (pageNumber - 1) * Number(limit)
+	input: unknown = {},
+): Promise<ResourcesResponse | null> {
+	const params = parseResourceQuery(input)
+	if (!params) return null
+	const { search, sort, state, country, city, limit, offset } = params
 
 	let orderBy = sql`id`
 	if (sort === 'az' || sort === 'za') {
@@ -55,7 +46,7 @@ export async function getResources(
 	const resources = (await sql`SELECT *
         FROM tenant_resource
         WHERE 1 = 1 ${searchClause} ${stateClause} ${countryClause} ${cityClause}
-        ORDER BY ${orderBy} ${sortOrder} LIMIT ${limitParam}
+        ORDER BY ${orderBy} ${sortOrder} LIMIT ${limit}
         OFFSET ${offset}`) as Resource[]
 
 	// Fetch Total Number of Resources

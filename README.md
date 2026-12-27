@@ -412,6 +412,8 @@ Apply `019-api-rate-limits.ts` with the [database migration command](#database) 
 | Review-code edits and removals | 20 per minute, shared by both actions |
 | Revalidation | 20 per minute |
 
+The resource directory and landlord suggestions share the browsing budget. Resource queries default to page 1 with 25 results. Page sizes are capped at 100. Pages above 10,000, non-positive or non-integer pagination values, and invalid request bodies return `400`. Autocomplete accepts nonblank landlord names up to 150 characters.
+
 Each window starts with its first request. CORS preflights run without using a budget. PostgreSQL updates counters atomically, and exhausted budgets return `429`. The server treats expired counters as fresh immediately and deletes expired rows in batches every five minutes. Counter rows hold the client IP, scope, request count, and expiration time.
 
 If the rate-limit check cannot get a verified client IP or reach the counter store, browsing can proceed to the route's normal data read. Submission, reporting, review-code actions, and revalidation return `503` until the check is available. Test the ingress configuration and shared state using both replicas when validating the rollout.
