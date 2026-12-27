@@ -13,7 +13,8 @@ import { useEffect, useState } from 'react'
 import { toast } from 'react-toastify'
 import CountrySelector from '../ui/CountrySelector'
 import LargeTextInput from '../ui/LargeTextInput'
-import Spinner from '../ui/Spinner'
+import Button from '../ui/Button'
+import ButtonLight from '../ui/ButtonLight'
 import StateSelector from '../ui/StateSelector'
 import TextInput from '../ui/TextInput'
 import ModalShell from './ModalShell'
@@ -41,7 +42,7 @@ const EditResourceModal = ({
 		if (selectedResource) {
 			dispatch(updateResource(selectedResource))
 		}
-	}, [selectedResource])
+	}, [dispatch, selectedResource])
 
 	const [loading, setLoading] = useState(false)
 
@@ -88,7 +89,7 @@ const EditResourceModal = ({
 				<div className='mt-1'>
 					<TextInput
 						title='Name'
-						value={name ? name : selectedResource?.name}
+						value={name}
 						setValue={(str: string) => dispatch(updateName(str))}
 						id='name'
 						placeHolder='Name'
@@ -96,7 +97,7 @@ const EditResourceModal = ({
 
 					<TextInput
 						title='Address'
-						value={address ? address : selectedResource?.address}
+						value={address}
 						setValue={(str: string) => dispatch(updateAddress(str))}
 						id='address'
 						placeHolder='Address '
@@ -104,37 +105,28 @@ const EditResourceModal = ({
 
 					<TextInput
 						title='Phone Number'
-						value={phone_number ? phone_number : selectedResource?.phone_number}
+						value={phone_number}
 						setValue={(str: string) => dispatch(updatePhone(str))}
 						id='phone'
 						placeHolder='Phone Number'
 					/>
 					<TextInput
 						title='Link'
-						value={href ? href : selectedResource?.href}
+						value={href}
 						setValue={(str: string) => dispatch(updateHref(str))}
 						id='href'
 						placeHolder='Link'
 					/>
 
-					<div className='sm:col-span-2'>
-						<label htmlFor='city' className='block text-sm text-gray-700'>
-							City
-						</label>
-						<div className='mt-1'>
-							<input
-								type='text'
-								name='city'
-								id='city'
-								placeholder='City'
-								value={city ? city : selectedResource?.city}
-								required
-								onChange={(e) => dispatch(updateCity(e.target.value))}
-								className='block w-full rounded-md border-gray-300 p-2 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm'
-								data-testid='create-review-form-city-1'
-							/>
-						</div>
-					</div>
+					<TextInput
+						id='city'
+						title='City'
+						value={city}
+						setValue={(str) => dispatch(updateCity(str))}
+						inputTestId='create-review-form-city-1'
+						placeHolder='City'
+						required
+					/>
 
 					<StateSelector isResource noState={true} />
 
@@ -144,27 +136,21 @@ const EditResourceModal = ({
 						title='Description'
 						setValue={(str: string) => dispatch(updateDescription(str))}
 						id='description'
-						value={description ? description : selectedResource?.description}
+						value={description}
 					/>
 				</div>
-				<div className='mt-5 sm:mt-4 sm:flex sm:flex-row-reverse'>
-					<button
+				<div className='mt-5 flex flex-col gap-2 sm:mt-4 sm:flex-row-reverse'>
+					<Button
 						type='button'
-						disabled={loading}
-						className={`inline-flex w-full justify-center rounded-md border border-transparent bg-blue-500 px-4 py-2 text-base text-white shadow-sm hover:bg-blue-700 focus:ring-2 focus:ring-red-500 focus:ring-offset-2 focus:outline-none sm:ml-3 sm:w-auto sm:text-sm`}
-						onClick={() => onSubmitEditResource()}
+						label='Submit'
+						loading={loading}
+						onClick={onSubmitEditResource}
 					>
-						{loading ? <Spinner /> : 'Submit'}
-					</button>
-					<button
-						type='button'
-						className='mt-3 inline-flex w-full justify-center rounded-md border border-gray-300 bg-white px-4 py-2 text-base text-gray-700 shadow-sm hover:text-gray-500 focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 focus:outline-none sm:mt-0 sm:w-auto sm:text-sm'
-						onClick={() => {
-							onClose()
-						}}
-					>
+						Submit
+					</Button>
+					<ButtonLight type='button' onClick={onClose}>
 						Cancel
-					</button>
+					</ButtonLight>
 				</div>
 			</>
 		</ModalShell>

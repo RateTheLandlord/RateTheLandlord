@@ -1,10 +1,10 @@
 /**
  * @jest-environment jsdom
  */
-import { screen } from '@/test-utils'
+import { screen, render } from '@/test-utils'
 import RatingForm from './RatingForm'
 import { axe, toHaveNoViolations } from 'jest-axe'
-import { render } from '@/test-utils'
+import userEvent from '@testing-library/user-event'
 expect.extend(toHaveNoViolations)
 
 jest.mock('@/components/ui/Button', () =>
@@ -22,6 +22,16 @@ describe('RatingForm Component', () => {
 
 		expect(screen.getAllByText('RatingsRadio')).toHaveLength(5)
 		expect(screen.getByTestId('create-review-form-rent-1')).toBeInTheDocument()
+	})
+
+	it('keeps an empty rent field distinct from zero', async () => {
+		const user = userEvent.setup()
+		render(<RatingForm />)
+		const rent = screen.getByRole('spinbutton')
+		await user.type(rent, '0')
+		expect(rent).toHaveValue(0)
+		await user.clear(rent)
+		expect(rent).toHaveValue(null)
 	})
 
 	it('uses a mobile-friendly responsive grid for rating inputs', () => {
