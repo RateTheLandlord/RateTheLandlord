@@ -11,9 +11,12 @@ interface IProps {
 }
 
 const StateSelector = ({ noState, isResource }: IProps) => {
-	const { country, province } = useAppSelector((state) => state.review)
-	const { country_code: resourceCountry, state: resourceProvince } =
-		useAppSelector((state) => state.resource)
+	const country = useAppSelector((state) =>
+		isResource ? state.resource.country_code : state.review.country,
+	)
+	const province = useAppSelector((state) =>
+		isResource ? state.resource.state : state.review.province,
+	)
 	const dispatch = useAppDispatch()
 	const t = useTranslations('createreview')
 	return (
@@ -23,9 +26,9 @@ const StateSelector = ({ noState, isResource }: IProps) => {
 				htmlFor='state'
 				className='text-primary-600 block text-sm'
 			>
-				{country === Country.GB || resourceCountry === Country.GB
+				{country === Country.GB
 					? t('review-form.region')
-					: country === Country.IE || resourceCountry === Country.IE
+					: country === Country.IE
 						? t('review-form.county')
 						: t('review-form.state')}
 			</label>
@@ -35,7 +38,7 @@ const StateSelector = ({ noState, isResource }: IProps) => {
 					id='state'
 					name='state'
 					required
-					value={isResource ? resourceProvince : province}
+					value={province}
 					onChange={(e) =>
 						isResource
 							? dispatch(updateResourceState(e.target.value))

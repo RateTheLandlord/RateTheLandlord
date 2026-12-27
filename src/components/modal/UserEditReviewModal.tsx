@@ -13,6 +13,8 @@ import posthog from 'posthog-js'
 import { toast } from 'react-toastify'
 import Button from '../ui/Button'
 import ButtonLight from '../ui/ButtonLight'
+import TextInput from '../ui/TextInput'
+import LargeTextInput from '../ui/LargeTextInput'
 import ModalShell from './ModalShell'
 import { useReviewCodeRequest } from './useReviewCodeRequest'
 
@@ -85,25 +87,16 @@ const UserEditReviewModal = ({
 		<ModalShell title={t('user-edit.edit')} onClose={onClose}>
 			<>
 				<div className='mt-1'>
-					<div className='sm:col-span-3'>
-						<label htmlFor='landlord' className='block text-sm text-gray-700'>
-							{t('user-edit.landlord')}
-						</label>
-						<div className='mt-1'>
-							<input
-								type='text'
-								name='landlord'
-								id='landlord'
-								required
-								placeholder={t('user-edit.landlord')}
-								maxLength={150}
-								value={landlord}
-								onChange={(e) => setLandlord(e.target.value)}
-								className='block w-full rounded-md border-gray-300 p-2 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm'
-								data-testid='create-review-form-landlord-1'
-							/>
-						</div>
-					</div>
+					<TextInput
+						id='landlord'
+						title={t('user-edit.landlord')}
+						value={landlord}
+						setValue={setLandlord}
+						inputTestId='create-review-form-landlord-1'
+						placeHolder={t('user-edit.landlord')}
+						required
+						maxLength={150}
+					/>
 					<div className='my-3 rounded-md bg-gray-50 p-3 text-sm text-gray-900'>
 						<p className='mb-2 font-medium'>
 							{t('user-edit.location-readonly')}
@@ -129,62 +122,38 @@ const UserEditReviewModal = ({
 							)}
 						</dl>
 					</div>
-					<div className='sm:col-span-2'>
-						<label htmlFor='rent' className='block text-sm text-gray-700'>
-							{t('user-edit.rent')}
-						</label>
-						<div className='mt-1'>
-							<input
-								type='number'
-								name='rent'
-								id='rent'
-								placeholder={t('user-edit.rent')}
-								min={0}
-								value={rent}
-								onChange={(e) => setRent(e.target.value)}
-								className='block w-full rounded-md border-gray-300 p-2 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm'
-								data-testid='create-review-form-rent-1'
-							/>
-						</div>
-					</div>
-					<div className='sm:col-span-2'>
-						<label htmlFor='review' className='block text-sm text-gray-700'>
-							{t('user-edit.review')}
-						</label>
-						<textarea
-							rows={4}
-							name='review'
-							id='review'
-							className='block w-full rounded-md border-gray-300 p-2 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm'
-							onChange={(e) => setReview(e.target.value)}
-							maxLength={REVIEW_TEXT_LIMIT}
-							value={review}
-							data-testid='edit-review-modal-1'
-						/>
-					</div>
-					<div className='sm:col-span-2'>
-						<label htmlFor='user-code' className='block text-sm text-gray-700'>
-							{t('user-edit.user-code')}
-						</label>
-						<div className='mt-1'>
-							<input
-								type='text'
-								name='user-code'
-								id='user-code'
-								placeholder={t('user-edit.enter-code')}
-								required
-								value={userCode}
-								onChange={(e) => setUserCode(e.target.value)}
-								className='block w-full rounded-md border-gray-300 p-2 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm'
-								data-testid='create-review-form-moderation-reason-1'
-							/>
-						</div>
-						{codeError && (
-							<p role='alert' className='text-red-700'>
-								{codeError}
-							</p>
-						)}
-					</div>
+					<TextInput
+						id='rent'
+						title={t('user-edit.rent')}
+						value={rent}
+						setValue={setRent}
+						inputTestId='create-review-form-rent-1'
+						placeHolder={t('user-edit.rent')}
+						type='number'
+						min={0}
+					/>
+					<LargeTextInput
+						id='review'
+						title={t('user-edit.review')}
+						value={review}
+						setValue={setReview}
+						testid='edit-review-modal-1'
+						maxLength={REVIEW_TEXT_LIMIT}
+					/>
+					<TextInput
+						id='user-code'
+						title={t('user-edit.user-code')}
+						value={userCode}
+						setValue={setUserCode}
+						inputTestId='create-review-form-moderation-reason-1'
+						placeHolder={t('user-edit.enter-code')}
+						required
+					/>
+					{codeError && (
+						<p role='alert' className='text-red-700'>
+							{codeError}
+						</p>
+					)}
 				</div>
 				<div className='mt-4'>
 					<ReviewModerationNotice />

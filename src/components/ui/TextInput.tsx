@@ -7,6 +7,10 @@ interface IProps {
 	error?: boolean
 	errorText?: string
 	testid?: string
+	inputTestId?: string
+	required?: boolean
+	min?: number
+	maxLength?: number
 	type?: string
 	width?: string
 	backgroundColor?: string
@@ -21,6 +25,10 @@ const TextInput = ({
 	error = false,
 	errorText,
 	testid,
+	inputTestId,
+	required,
+	min,
+	maxLength,
 	type = 'text',
 	width,
 	backgroundColor,
@@ -36,14 +44,16 @@ const TextInput = ({
 			<div className='pt-0.5'>
 				<div className='sm:col-span-2 sm:mt-0'>
 					<input
-						aria-label={`${id} Text Input`}
+						required={required}
+						min={min}
+						maxLength={maxLength}
 						onChange={(e) => setValue(e.target.value)}
 						type={type}
 						name={id}
 						id={id}
-						value={value || ''}
+						value={value ?? ''}
 						placeholder={placeHolder}
-						data-testid={testid ? `${testid}input` : ''}
+						data-testid={inputTestId ?? (testid ? `${testid}input` : undefined)}
 						style={{
 							...(width ? { width } : {}),
 							...(backgroundColor ? { backgroundColor } : {}),

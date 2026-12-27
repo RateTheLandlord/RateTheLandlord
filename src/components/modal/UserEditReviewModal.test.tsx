@@ -12,6 +12,7 @@ import {
 	Message,
 	type UserUpdateReviewResponse,
 } from '@/lib/review/types/Responses'
+import { REVIEW_TEXT_LIMIT } from '@/lib/review/submission'
 import UserEditReviewModal from './UserEditReviewModal'
 
 const mockExecuteRecaptcha = jest.fn().mockResolvedValue('verification-token')
@@ -63,6 +64,19 @@ it.each([
 			expect(screen.getByText(value).tagName).toBe('DD')
 		}
 		expect(screen.queryByRole('combobox')).not.toBeInTheDocument()
+		const labels = messages['user-edit']
+		const landlord = screen.getByRole('textbox', { name: labels.landlord })
+		expect(landlord).toBeRequired()
+		expect(landlord).toHaveAttribute('maxlength', '150')
+		const rent = screen.getByRole('spinbutton', { name: labels.rent })
+		expect(rent).not.toBeRequired()
+		expect(rent).toHaveAttribute('min', '0')
+		expect(
+			screen.getByRole('textbox', { name: labels.review }),
+		).toHaveAttribute('maxlength', String(REVIEW_TEXT_LIMIT))
+		expect(
+			screen.getByRole('textbox', { name: labels['user-code'] }),
+		).toBeRequired()
 		const notice = screen.getByText(/OpenAI/)
 		const save = screen.getByText(messages['user-edit'].submit)
 		expect(notice.compareDocumentPosition(save)).toBe(

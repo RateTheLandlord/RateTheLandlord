@@ -69,7 +69,9 @@ const RatingForm = () => {
 					title={t('review-form.rent')}
 					placeHolder={t('review-form.rent')}
 					value={rent}
-					setValue={(str: string) => dispatch(updateRent(Number(str)))}
+					setValue={(str: string) =>
+						dispatch(updateRent(str === '' ? null : Number(str)))
+					}
 					testid='create-review-form-rent-1'
 					backgroundColor='white'
 					width='100%'

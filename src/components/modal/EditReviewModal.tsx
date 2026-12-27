@@ -9,6 +9,8 @@ import { useState } from 'react'
 import { toast } from 'react-toastify'
 import Button from '../ui/Button'
 import ButtonLight from '../ui/ButtonLight'
+import TextInput from '../ui/TextInput'
+import LargeTextInput from '../ui/LargeTextInput'
 import ModalShell from './ModalShell'
 
 const EditReviewModal = ({
@@ -28,7 +30,7 @@ const EditReviewModal = ({
 	const [province, setProvince] = useState<string>(selectedReview?.state || '')
 	const [postal, setPostal] = useState<string>(selectedReview?.zip || '')
 	const [review, setReview] = useState<string>(selectedReview?.review || '')
-	const [rent, setRent] = useState<number | null>(selectedReview?.rent || null)
+	const [rent, setRent] = useState<number | null>(selectedReview?.rent ?? null)
 	const [suspiciousReason] = useState<string | null>(
 		selectedReview?.suspicious_reason,
 	)
@@ -40,6 +42,10 @@ const EditReviewModal = ({
 		: []
 
 	const isIreland = country === 'IE'
+	const provinces = getStates(country)
+	const incompleteCountryChange =
+		country !== selectedReview.country_code &&
+		(!province || (!isIreland && !postal.trim()))
 
 	const { user } = useUser()
 
@@ -53,7 +59,7 @@ const EditReviewModal = ({
 		const editedReview = {
 			...selectedReview,
 			landlord: landlord.trim(),
-			country: country.trim(),
+			country_code: country.trim(),
 			city: city.trim(),
 			state: province.trim(),
 			zip: postal.trim(),
@@ -101,24 +107,15 @@ const EditReviewModal = ({
 		<ModalShell title='Edit Review' onClose={onClose}>
 			<>
 				<div className='mt-1'>
-					<div className='sm:col-span-3'>
-						<label htmlFor='landlord' className='block text-sm text-gray-700'>
-							Landlord
-						</label>
-						<div className='mt-1'>
-							<input
-								type='text'
-								name='landlord'
-								id='landlord'
-								required
-								placeholder='Landlord'
-								value={landlord ? landlord : selectedReview?.landlord}
-								onChange={(e) => setLandlord(e.target.value)}
-								className='block w-full rounded-md border-gray-300 p-2 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm'
-								data-testid='create-review-form-landlord-1'
-							/>
-						</div>
-					</div>
+					<TextInput
+						id='landlord'
+						title='Landlord'
+						value={landlord}
+						setValue={setLandlord}
+						inputTestId='create-review-form-landlord-1'
+						placeHolder='Landlord'
+						required
+					/>
 					<div className='sm:col-span-3'>
 						<label htmlFor='country' className='block text-sm text-gray-700'>
 							Country
@@ -128,8 +125,14 @@ const EditReviewModal = ({
 								id='country'
 								name='country'
 								required
-								value={country ? country : selectedReview?.country_code}
-								onChange={(e) => setCountry(e.target.value)}
+								value={country}
+								onChange={(e) => {
+									const nextCountry = e.target.value
+									setCountry(nextCountry)
+									const original = nextCountry === selectedReview.country_code
+									setProvince(original ? selectedReview.state : '')
+									setPostal(original ? selectedReview.zip : '')
+								}}
 								className='block w-full rounded-md border-gray-300 p-2 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm'
 							>
 								{country_codes.map((country) => {
@@ -142,24 +145,15 @@ const EditReviewModal = ({
 							</select>
 						</div>
 					</div>
-					<div className='sm:col-span-2'>
-						<label htmlFor='city' className='block text-sm text-gray-700'>
-							City
-						</label>
-						<div className='mt-1'>
-							<input
-								type='text'
-								name='city'
-								id='city'
-								placeholder='city'
-								value={city ? city : selectedReview?.city}
-								required
-								onChange={(e) => setCity(e.target.value)}
-								className='block w-full rounded-md border-gray-300 p-2 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm'
-								data-testid='create-review-form-city-1'
-							/>
-						</div>
-					</div>
+					<TextInput
+						id='city'
+						title='City'
+						value={city}
+						setValue={setCity}
+						inputTestId='create-review-form-city-1'
+						placeHolder='city'
+						required
+					/>
 					<div className='sm:col-span-2'>
 						<label htmlFor='region' className='block text-sm text-gray-700'>
 							Province / State
@@ -169,12 +163,18 @@ const EditReviewModal = ({
 								id='region'
 								name='region'
 								required
-								value={province ? province : selectedReview?.state}
+								value={province}
 								onChange={(e) => setProvince(e.target.value)}
 								className='block w-full rounded-md border-gray-300 p-2 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm'
 							>
-								<option>{province}</option>
-								{getStates(country).map((province) => (
+								<option value='' disabled>
+									Select Province / State
+								</option>
+								{province &&
+									!provinces.some((option) => option.value === province) && (
+										<option>{province}</option>
+									)}
+								{provinces.map((province) => (
 									<option key={province.value} value={province.value}>
 										{province.name}
 									</option>
@@ -183,97 +183,58 @@ const EditReviewModal = ({
 						</div>
 					</div>
 					{isIreland ? null : (
-						<div className='sm:col-span-2'>
-							<label
-								htmlFor='postal-code'
-								className='block text-sm text-gray-700'
-							>
-								Postal Code / ZIP
-							</label>
-							<div className='mt-1'>
-								<input
-									type='text'
-									name='postal-code'
-									id='postal-code'
-									placeholder='Postal Code / ZIP'
-									required
-									value={postal ? postal : selectedReview?.zip}
-									onChange={(e) => setPostal(e.target.value)}
-									className='block w-full rounded-md border-gray-300 p-2 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm'
-									data-testid='create-review-form-postal-code-1'
-								/>
-							</div>
-						</div>
-					)}
-					<div className='sm:col-span-2'>
-						<label htmlFor='rent' className='block text-sm text-gray-700'>
-							Rent
-						</label>
-						<div className='mt-1'>
-							<input
-								type='number'
-								name='rent'
-								id='rent'
-								placeholder='Rent'
-								required
-								value={rent ? rent : selectedReview?.rent || ''}
-								onChange={(e) => setRent(Number(e.target.value))}
-								className='block w-full rounded-md border-gray-300 p-2 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm'
-								data-testid='create-review-form-rent-1'
-							/>
-						</div>
-					</div>
-					<div className='sm:col-span-2'>
-						<label htmlFor='review' className='block text-sm text-gray-700'>
-							Review
-						</label>
-						<textarea
-							rows={4}
-							name='review'
-							id='review'
-							className='block w-full rounded-md border-gray-300 p-2 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm'
-							onChange={(e) => setReview(e.target.value)}
-							value={review ? review : selectedReview?.review}
-							data-testid='edit-review-modal-1'
+						<TextInput
+							id='postal-code'
+							title='Postal Code / ZIP'
+							value={postal}
+							setValue={setPostal}
+							inputTestId='create-review-form-postal-code-1'
+							placeHolder='Postal Code / ZIP'
+							required
 						/>
-					</div>
+					)}
+					<TextInput
+						id='rent'
+						title='Rent'
+						value={rent}
+						setValue={(str) => setRent(str === '' ? null : Number(str))}
+						inputTestId='create-review-form-rent-1'
+						placeHolder='Rent'
+						type='number'
+						required
+					/>
+					<LargeTextInput
+						id='review'
+						title='Review'
+						value={review}
+						setValue={setReview}
+						testid='edit-review-modal-1'
+					/>
+					<TextInput
+						id='moderation-reason'
+						title='Moderation Reason'
+						required
+						placeHolder='Moderation Reason'
+						value={moderationReason}
+						setValue={setModerationReason}
+						inputTestId='create-review-form-moderation-reason-1'
+					/>
 					<div className='sm:col-span-2'>
-						<label
-							htmlFor='moderation-reason'
-							className='block text-sm text-gray-700'
-						>
-							Moderation Reason
-						</label>
+						<p className='block text-sm text-gray-700'>Previous Moderators</p>
 						<div className='mt-1'>
-							<input
-								type='text'
-								name='moderation-reason'
-								id='moderation-reason'
-								placeholder='Moderation Reason'
-								required
-								value={moderationReason ? moderationReason : ''}
-								onChange={(e) => setModerationReason(e.target.value)}
-								className='block w-full rounded-md border-gray-300 p-2 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm'
-								data-testid='create-review-form-moderation-reason-1'
-							/>
-						</div>
-					</div>
-					<div className='sm:col-span-2'>
-						<label htmlFor='moderators' className='block text-sm text-gray-700'>
-							Previous Moderators
-						</label>
-						<div className='mt-1'>
-							<p>{moderators.map((mod) => mod).join(', ')}</p>
+							<p>{moderators.join(', ')}</p>
 						</div>
 					</div>
 				</div>
 				<div className='mt-5 gap-2 sm:mt-4 sm:flex sm:flex-row-reverse'>
-					<Button onClick={() => onSubmitEditReview()}>Submit</Button>
-					<ButtonLight
-						onClick={() => {
-							onClose()
-						}}
+					<Button
+						label='Submit'
+						disabled={incompleteCountryChange}
+						onClick={onSubmitEditReview}
 					>
+						Submit
+					</Button>
+					<ButtonLight type='button' onClick={onClose}>
 						Cancel
 					</ButtonLight>
 				</div>

@@ -58,7 +58,7 @@ const EditSuspiciousLandlordModal = ({
 				<div className='mt-1'>
 					<TextInput
 						title='Landlord'
-						value={landlord ? landlord : selectedSuspiciousLandlord?.landlord}
+						value={landlord}
 						setValue={setLandlord}
 						id='landlord'
 						placeHolder='Landlord'
@@ -68,7 +68,7 @@ const EditSuspiciousLandlordModal = ({
 						title='Message'
 						setValue={setMessage}
 						id='message'
-						value={message ? message : selectedSuspiciousLandlord?.message}
+						value={message}
 					/>
 				</div>
 				<div className='mt-5 sm:mt-4 sm:flex sm:flex-row-reverse'>

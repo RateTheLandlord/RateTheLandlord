@@ -20,24 +20,16 @@ describe('LargeTextInput Component', () => {
 		limitText: 'Character Limit Exceeded',
 	}
 
-	test('renders LargeTextInput component', () => {
-		render(
-			<LargeTextInput
-				title={mockProps.title}
-				id={mockProps.id}
-				value={mockProps.value}
-				setValue={mockProps.setValue}
-				rows={mockProps.rows}
-				placeHolder={mockProps.placeHolder}
-				testid={mockProps.testid}
-				length={mockProps.length}
-				limitText={mockProps.limitText}
-			/>,
-		)
-
-		// Ensure that the component is rendered with the provided title, value, and id
-		expect(screen.getByText(mockProps.title)).toBeInTheDocument()
-		expect(screen.getByTestId(mockProps.testid)).toBeInTheDocument()
+	test('tracks saved, replaced and cleared values without enforcing the soft limit', () => {
+		const { rerender } = render(<LargeTextInput {...mockProps} />)
+		const field = screen.getByRole('textbox', { name: mockProps.title })
+		expect(field).toHaveValue(mockProps.value)
+		expect(field).not.toHaveAttribute('maxlength')
+		rerender(<LargeTextInput {...mockProps} value='Replacement' />)
+		expect(field).toHaveValue('Replacement')
+		rerender(<LargeTextInput {...mockProps} value='' />)
+		expect(field).toHaveValue('')
+		expect(screen.queryByTestId('error-text')).not.toBeInTheDocument()
 	})
 
 	test('displays limit text and applies error styling when length limit is exceeded', () => {

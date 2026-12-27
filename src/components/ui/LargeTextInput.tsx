@@ -4,6 +4,7 @@ interface IProps {
 	value?: string
 	setValue: (str: string) => void
 	rows?: number
+	maxLength?: number
 	placeHolder?: string
 	testid?: string
 	length?: number
@@ -17,6 +18,7 @@ const LargeTextInput = ({
 	value,
 	setValue,
 	rows = 4,
+	maxLength,
 	placeHolder,
 	testid = '',
 	length,
@@ -31,6 +33,8 @@ const LargeTextInput = ({
 			<div className='mt-1'>
 				<textarea
 					rows={rows}
+					value={value ?? ''}
+					maxLength={maxLength}
 					name={id}
 					id={id}
 					onChange={(e) => setValue(e.target.value)}
