@@ -1,13 +1,14 @@
 import { getResources } from '@/lib/tenantResource/resource'
-import type { ResourceQuery } from '@/lib/tenantResource/Types'
+import { parseJsonObject } from '@/util/parseJsonObject'
 import { checkRouteRateLimit } from '@/lib/rateLimiting/checkRouteRateLimit'
 
 export async function POST(request: Request) {
 	const limited = await checkRouteRateLimit(request, 'browse')
 	if (limited) return limited
 
-	const { queryParams = {} } = (await request.json()) as {
-		queryParams?: ResourceQuery
-	}
-	return Response.json(await getResources(queryParams))
+	const body = await parseJsonObject(request)
+	const result = body && (await getResources(body.queryParams))
+	if (!result)
+		return Response.json({ error: 'INVALID_REQUEST_BODY' }, { status: 400 })
+	return Response.json(result)
 }
