@@ -111,8 +111,12 @@ function ReviewFilters({
 					</div>
 
 					<div className='flex w-full flex-col gap-2 border-t border-t-gray-200 py-2 lg:px-2'>
-						<Button onClick={onApply}>{t('update')}</Button>
-						<ButtonLight onClick={onClear}>{t('clear')}</ButtonLight>
+						<Button label={t('update')} onClick={onApply}>
+							{t('update')}
+						</Button>
+						<ButtonLight type='button' onClick={onClear}>
+							{t('clear')}
+						</ButtonLight>
 					</div>
 				</div>
 			</section>

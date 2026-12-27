@@ -102,7 +102,7 @@ const CityPage = ({ city, state, country, data }: IProps) => {
 				/>
 			</div>
 			<div className='mt-2 flex w-full justify-end px-4 lg:hidden'>
-				<ButtonLight onClick={() => setMobileFiltersOpen(true)}>
+				<ButtonLight type='button' onClick={() => setMobileFiltersOpen(true)}>
 					{t('filters')}
 				</ButtonLight>
 			</div>

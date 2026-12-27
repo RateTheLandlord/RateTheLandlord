@@ -44,7 +44,7 @@ describe('MobileReviewFilters', () => {
 	it('calls setMobileFiltersOpen when the close button is clicked', () => {
 		render(<MobileReviewFilters {...mockProps} />)
 
-		fireEvent.click(screen.getByRole('button', { name: /close menu/i }))
+		fireEvent.click(screen.getByRole('button', { name: 'filters.close' }))
 
 		expect(setMobileFiltersOpen).toHaveBeenCalledWith(false)
 	})
@@ -65,10 +65,12 @@ describe('MobileReviewFilters', () => {
 		expect(onClear).toHaveBeenCalled()
 	})
 
-	it('has no accessibility violations', async () => {
-		const { container } = render(<MobileReviewFilters {...mockProps} />)
+	it('has no a11y violations', async () => {
+		render(<MobileReviewFilters {...mockProps} />)
 
-		const result = await axe(container)
+		const result = await axe(
+			screen.getByRole('dialog', { name: 'filters.title' }),
+		)
 
 		expect(result).toHaveNoViolations()
 	})

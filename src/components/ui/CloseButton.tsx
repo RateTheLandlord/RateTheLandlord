@@ -1,20 +1,20 @@
-import { XMarkIcon } from '@heroicons/react/24/solid'
-interface IProps {
+import { XMarkIcon } from '@heroicons/react/24/outline'
+
+interface CloseButtonProps {
+	label: string
 	onClick: () => void
 }
-const CloseButton = ({ onClick }: IProps) => {
+
+export default function CloseButton({ label, onClick }: CloseButtonProps) {
 	return (
-		<div className='absolute top-0 right-0 hidden pt-4 pr-4 sm:block'>
-			<button
-				type='button'
-				className='cursor-pointer rounded-md bg-white text-gray-400 hover:text-gray-500 focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 focus:outline-none'
-				onClick={onClick}
-			>
-				<span className='sr-only'>Close</span>
-				<XMarkIcon className='h-6 w-6' aria-hidden='true' />
-			</button>
-		</div>
+		<button
+			type='button'
+			data-autofocus
+			aria-label={label}
+			onClick={onClick}
+			className='focus-visible:ring-primary -mr-2 flex size-11 cursor-pointer items-center justify-center rounded-md text-gray-600 hover:bg-gray-100 focus-visible:ring-2'
+		>
+			<XMarkIcon className='size-6' aria-hidden='true' />
+		</button>
 	)
 }
-
-export default CloseButton

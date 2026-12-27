@@ -122,7 +122,7 @@ function ResourceFilters({
 					</div>
 					<div className='flex w-full flex-col gap-2 border-t border-t-gray-200 py-2 lg:px-2'>
 						<button
-							aria-label='Apply Filters'
+							aria-label={t('apply')}
 							onClick={() => updateParams('apply')}
 							type='submit'
 							title='submit'
