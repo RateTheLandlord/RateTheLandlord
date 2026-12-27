@@ -58,10 +58,10 @@ describe('ResourceFilters', () => {
 		)
 		const submitButton = screen.getByTestId('submit-button-1')
 		fireEvent.click(submitButton)
-		expect(defaultProps.updateParams).toHaveBeenCalled()
+		expect(defaultProps.updateParams).toHaveBeenCalledWith('apply')
 	})
 
-	it('calls clearResourceFilters and updateParams on clear button click', () => {
+	it('requests a reset separately from applying the current filters', () => {
 		render(
 			<Provider store={store}>
 				<ResourceFilters {...defaultProps} />
@@ -69,10 +69,7 @@ describe('ResourceFilters', () => {
 		)
 		const clearButton = screen.getByText('filters.clear')
 		fireEvent.click(clearButton)
-		expect(store.getActions()).toContainEqual({
-			type: 'resourceQuery/clearResourceFilters',
-		})
-		expect(defaultProps.updateParams).toHaveBeenCalled()
+		expect(defaultProps.updateParams).toHaveBeenLastCalledWith('clear')
 	})
 	it('Should not have a11y violation', async () => {
 		const { container } = render(

@@ -7,7 +7,10 @@ import { getCityOptions, getStateOptions } from '../reviews/functions'
 import InfiniteScroll from './InfiniteScrollResources'
 import { useAppDispatch, useAppSelector } from '@/redux/hooks'
 import ResourceFilters from './ResourceFilters'
-import { updateResourceActiveFilters } from '@/redux/resourceQuery/resourceQuerySlice'
+import {
+	clearResourceFilters,
+	updateResourceActiveFilters,
+} from '@/redux/resourceQuery/resourceQuerySlice'
 import BrowseResults from '../ui/BrowseResults'
 import useInfiniteScroll from '@/util/hooks/useInfiniteScroll'
 import { fetchResources } from '@/util/helpers/fetchReviews'
@@ -16,6 +19,15 @@ import ButtonLight from '../ui/ButtonLight'
 import { useTranslations } from 'next-intl'
 
 const resourceSortOptions: SortOptions[] = sortOptions.filter((r) => r.id < 5)
+
+const defaultParams = {
+	sort: resourceSortOptions[2].value,
+	state: '',
+	country: '',
+	city: '',
+	search: '',
+	limit: '25',
+}
 
 export default function ResourceList({ data }: { data: ResourceResponse }) {
 	// Localization
@@ -32,30 +44,26 @@ export default function ResourceList({ data }: { data: ResourceResponse }) {
 	// State
 	const [mobileFiltersOpen, setMobileFiltersOpen] = useState<boolean>(false)
 
-	// Query
-	const [queryParams, setQueryParams] = useState({
-		sort: selectedSort?.value,
-		state: '',
-		country: '',
-		city: '',
-		search: '',
-		limit: '25',
-	})
+	const [queryParams, setQueryParams] = useState(defaultParams)
 
-	// Filtering and Infinite Loading
-	const updateParams = () => {
-		const params = {
+	const updateParams = (action: 'apply' | 'clear') => {
+		if (action === 'clear') {
+			dispatch(clearResourceFilters())
+			setSelectedSort(resourceSortOptions[2])
+			setQueryParams(defaultParams)
+			return
+		}
+		dispatch(
+			updateResourceActiveFilters([stateFilter, countryFilter, cityFilter]),
+		)
+		setQueryParams({
 			sort: selectedSort?.value,
 			state: stateFilter?.value || '',
 			country: countryFilter?.value || '',
 			city: cityFilter?.value || '',
 			search: searchFilter || '',
 			limit: '25',
-		}
-		dispatch(
-			updateResourceActiveFilters([stateFilter, countryFilter, cityFilter]),
-		)
-		setQueryParams(params)
+		})
 	}
 
 	const {

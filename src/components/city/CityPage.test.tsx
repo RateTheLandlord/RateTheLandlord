@@ -1,8 +1,9 @@
 /**
  * @jest-environment jsdom
  */
-import { render, screen, fireEvent } from '@/test-utils'
+import { render, screen, fireEvent, within, waitFor } from '@/test-utils'
 import CityPage from './CityPage'
+import { updateZip, clearFilters } from '@/redux/query/querySlice'
 import { Provider } from 'react-redux'
 import { store } from '@/redux/store'
 import { axe } from 'jest-axe'
@@ -81,3 +82,98 @@ it('distinguishes an invalid response from an empty city search', async () => {
 		globalThis.fetch = original
 	}
 })
+
+it.each(['desktop', 'mobile'])(
+	'clears an applied city search on %s and keeps the route location',
+	async (mode) => {
+		const original = globalThis.fetch
+		const response = (reviews: unknown[]) =>
+			({
+				ok: true,
+				json: () => Promise.resolve({ reviews, total: reviews.length }),
+			}) as Response
+		const fetcher = jest
+			.fn<ReturnType<typeof fetch>, Parameters<typeof fetch>>()
+			.mockResolvedValueOnce(response([]))
+			.mockResolvedValueOnce(response([]))
+			.mockResolvedValueOnce(
+				response([
+					{
+						id: 1,
+						landlord: 'Toronto landlord',
+						city: 'Toronto',
+						state: 'Ontario',
+						country_code: 'CA',
+						zip: 'M5V3A8',
+						review: 'A restored result',
+						repair: 3,
+						stability: 3,
+						respect: 3,
+						health: 3,
+						privacy: 3,
+						date_added: new Date(),
+					},
+				]),
+			)
+		globalThis.fetch = fetcher
+		store.dispatch(updateZip({ id: 1, name: 'M5V3A8', value: 'M5V3A8' }))
+		try {
+			render(
+				<CityPage
+					city='Toronto'
+					state='Ontario'
+					country='CA'
+					data={mockData}
+				/>,
+			)
+			await screen.findByText('filters.no-results')
+			fireEvent.change(screen.getByRole('textbox'), {
+				target: { value: 'keyword' },
+			})
+			fireEvent.click(screen.getByRole('button', { name: 'Select Sort' }))
+			fireEvent.click(
+				await screen.findByRole('option', { name: 'sort.oldest' }),
+			)
+			fireEvent.click(screen.getByTestId('submit-button-1'))
+			await screen.findByText('filters.no-results')
+			expect(
+				JSON.parse(fetcher.mock.calls[1][1]?.body as string),
+			).toMatchObject({
+				queryParams: { sort: 'old', zip: 'M5V3A8', search: 'keyword' },
+			})
+			if (mode === 'mobile') {
+				fireEvent.click(
+					screen.getByText('reviews.filters', { selector: 'button' }),
+				)
+				const drawer = await screen.findByRole('dialog')
+				fireEvent.click(within(drawer).getByText('reviews.clear'))
+				await waitFor(() =>
+					expect(screen.queryByRole('dialog')).not.toBeInTheDocument(),
+				)
+			} else {
+				fireEvent.click(screen.getByText('reviews.clear'))
+			}
+			await screen.findByText('A restored result')
+			expect(screen.getByRole('textbox')).toHaveValue('')
+			expect(
+				screen.getByRole('button', { name: 'Select Sort' }),
+			).toHaveTextContent('sort.newest')
+			expect(store.getState().query.zipFilter).toBeNull()
+			expect(JSON.parse(fetcher.mock.calls[2][1]?.body as string)).toEqual({
+				queryParams: {
+					page: 1,
+					limit: '25',
+					search: '',
+					zip: '',
+					sort: 'new',
+					city: 'Toronto',
+					state: 'Ontario',
+					country: 'CA',
+				},
+			})
+		} finally {
+			globalThis.fetch = original
+			store.dispatch(clearFilters())
+		}
+	},
+)

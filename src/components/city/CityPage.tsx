@@ -8,7 +8,8 @@ import AdsComponent, { AD_UNITS } from '../adsense/Adsense'
 import CityFilters from './CityFilters'
 import CityMobileFilters from './CityMobileFilters'
 import { getZipOptions } from '../reviews/functions'
-import { useAppSelector } from '@/redux/hooks'
+import { clearReviewFilters } from '@/redux/query/querySlice'
+import { useAppDispatch, useAppSelector } from '@/redux/hooks'
 import BrowseResults from '../ui/BrowseResults'
 import useInfiniteScroll from '@/util/hooks/useInfiniteScroll'
 import { fetchReviews } from '@/util/helpers/fetchReviews'
@@ -38,35 +39,38 @@ const CityPage = ({ city, state, country, data }: IProps) => {
 	const [selectedIndex, setSelectedIndex] = useState(0)
 
 	// Redux
+	const dispatch = useAppDispatch()
 	const query = useAppSelector((state) => state.query)
 	const { zipFilter, searchFilter } = query
 
-	// Query
+	const defaults = {
+		sort: sortOptions[2].value,
+		state,
+		country,
+		city,
+		zip: '',
+		search: '',
+		limit: '25',
+	}
 	const [queryParams, setQueryParams] = useState({
-		sort: selectedSort?.value,
-		state: state,
-		country: country,
-		city: city,
+		...defaults,
 		zip: zipFilter?.value || '',
 		search: searchFilter || '',
-		limit: '25',
 	})
 
-	// Filtering and Infinite Loading
-	const updateParams = () => {
-		const params = {
+	const updateParams = (action: 'apply' | 'clear') => {
+		if (action === 'clear') {
+			dispatch(clearReviewFilters())
+			setSelectedSort(sortOptions[2])
+			setQueryParams(defaults)
+			return
+		}
+		setQueryParams({
+			...defaults,
 			sort: selectedSort?.value,
-			state: state,
-			country: country,
-			city: city,
 			zip: zipFilter?.value || '',
 			search: searchFilter || '',
-			limit: '25',
-		}
-		// Only update state if the new params are different from the current ones
-		if (JSON.stringify(params) !== JSON.stringify(queryParams)) {
-			setQueryParams(params)
-		}
+		})
 	}
 
 	const {

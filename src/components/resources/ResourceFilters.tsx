@@ -8,7 +8,6 @@ import ComboBox from '@/components/reviews/ui/Combobox'
 import { countryOptions } from '@/util/helpers/getCountryCodes'
 import { useAppDispatch, useAppSelector } from '@/redux/hooks'
 import {
-	clearResourceFilters,
 	updateResourceCity,
 	updateResourceCountry,
 	updateResourceSearch,
@@ -32,7 +31,7 @@ interface FiltersProps {
 	zipOptions?: Options[]
 	resource?: boolean
 	loading: boolean
-	updateParams: () => void
+	updateParams: (action: 'apply' | 'clear') => void
 }
 
 function ResourceFilters({
@@ -124,7 +123,7 @@ function ResourceFilters({
 					<div className='flex w-full flex-col gap-2 border-t border-t-gray-200 py-2 lg:px-2'>
 						<button
 							aria-label='Apply Filters'
-							onClick={() => updateParams()}
+							onClick={() => updateParams('apply')}
 							type='submit'
 							title='submit'
 							className={`inline-flex w-full justify-center rounded-md border border-transparent px-4 py-2 text-sm text-white shadow-sm focus:ring-2 focus:ring-teal-500 focus:ring-offset-2 focus:outline-none ${'bg-primary hover:bg-primary-hover'}`}
@@ -136,12 +135,7 @@ function ResourceFilters({
 								t('apply')
 							)}
 						</button>
-						<ButtonLight
-							onClick={() => {
-								dispatch(clearResourceFilters())
-								updateParams()
-							}}
-						>
+						<ButtonLight type='button' onClick={() => updateParams('clear')}>
 							{t('clear')}
 						</ButtonLight>
 					</div>

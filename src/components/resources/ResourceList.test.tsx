@@ -1,11 +1,16 @@
 /**
  * @jest-environment jsdom
  */
-import { act, fireEvent, render, screen } from '@/test-utils'
+import { act, fireEvent, render, screen, within, waitFor } from '@/test-utils'
 import '@testing-library/jest-dom'
 import ResourceList from './ResourceList'
 import { Country } from '@/types/ReviewTypes'
-import { clearResourceFilters } from '@/redux/resourceQuery/resourceQuerySlice'
+import {
+	clearResourceFilters,
+	updateResourceCountry,
+	updateResourceCity,
+	updateResourceState,
+} from '@/redux/resourceQuery/resourceQuerySlice'
 import { Provider } from 'react-redux'
 import { store } from '@/redux/store'
 import { ResourceResponse } from '@/util/interfaces/Interfaces'
@@ -166,4 +171,74 @@ describe('resource pagination', () => {
 		await screen.findByText('filters.no-results')
 		expect(screen.queryByRole('alert')).not.toBeInTheDocument()
 	})
+
+	it.each(['desktop', 'mobile'])(
+		'clears the applied search, location and sort on %s',
+		async (mode) => {
+			const location = { id: 1, name: 'Toronto', value: 'Toronto' }
+			store.dispatch(
+				updateResourceCountry({ id: 1, name: 'Canada', value: 'CA' }),
+			)
+			store.dispatch(
+				updateResourceState({ id: 1, name: 'Ontario', value: 'ON' }),
+			)
+			store.dispatch(updateResourceCity(location))
+			fetchPage
+				.mockResolvedValueOnce(page(4, '1'))
+				.mockResolvedValueOnce(page(5, '1'))
+			render(<ResourceList data={first} />)
+			fireEvent.click(screen.getByRole('button', { name: 'Select Sort' }))
+			fireEvent.click(
+				await screen.findByRole('option', { name: 'sort.oldest' }),
+			)
+			applyFilter()
+			await screen.findByText('Tenant service 4')
+			expect(
+				JSON.parse(fetchPage.mock.calls[0][1]?.body as string),
+			).toMatchObject({
+				queryParams: {
+					search: 'housing',
+					sort: 'old',
+					city: 'Toronto',
+					state: 'ON',
+					country: 'CA',
+				},
+			})
+			if (mode === 'mobile') {
+				fireEvent.click(
+					screen.getByText('filters.title', { selector: 'button' }),
+				)
+				const drawer = await screen.findByRole('dialog')
+				fireEvent.click(within(drawer).getByText('filters.clear'))
+				await waitFor(() =>
+					expect(screen.queryByRole('dialog')).not.toBeInTheDocument(),
+				)
+			} else {
+				fireEvent.click(screen.getByText('filters.clear'))
+			}
+			await screen.findByText('Tenant service 5')
+			expect(screen.queryByText('Tenant service 4')).not.toBeInTheDocument()
+			expect(screen.getByPlaceholderText('filters.resources')).toHaveValue('')
+			expect(
+				screen.getByRole('button', { name: 'Select Sort' }),
+			).toHaveTextContent('sort.newest')
+			expect(store.getState().resourceQuery).toMatchObject({
+				countryFilter: null,
+				cityFilter: null,
+				stateFilter: null,
+				activeFilters: null,
+			})
+			expect(JSON.parse(fetchPage.mock.calls[1][1]?.body as string)).toEqual({
+				queryParams: {
+					page: 1,
+					limit: '25',
+					search: '',
+					sort: 'new',
+					city: '',
+					state: '',
+					country: '',
+				},
+			})
+		},
+	)
 })
