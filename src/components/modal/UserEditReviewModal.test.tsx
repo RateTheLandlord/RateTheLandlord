@@ -56,6 +56,13 @@ it.each([
 			</NextIntlClientProvider>,
 		)
 
+		expect(
+			screen.getByText(messages['user-edit']['location-readonly']),
+		).toBeVisible()
+		for (const value of ['Canada', review.city, review.state, review.zip]) {
+			expect(screen.getByText(value).tagName).toBe('DD')
+		}
+		expect(screen.queryByRole('combobox')).not.toBeInTheDocument()
 		const notice = screen.getByText(/OpenAI/)
 		const save = screen.getByText(messages['user-edit'].submit)
 		expect(notice.compareDocumentPosition(save)).toBe(
@@ -118,4 +125,77 @@ it('keeps the edit open after failed verification and accepts a verified retry',
 			'"captchaToken":"verification-token"',
 		) as unknown,
 	})
+})
+
+it('sends only supported fields while preserving ratings and allowing text and rent to be cleared', async () => {
+	const user = userEvent.setup()
+	const fetcher = jest
+		.fn<ReturnType<typeof fetch>, Parameters<typeof fetch>>()
+		.mockResolvedValue({
+			ok: true,
+			json: () => Promise.resolve({ success: true, message: Message.SUCCESS }),
+		} as Response)
+	globalThis.fetch = fetcher
+	const close = jest.fn()
+	const labels = englishReviews['user-edit']
+	render(
+		<NextIntlClientProvider
+			locale='en-CA'
+			messages={{ ...englishAbout, ...englishReviews }}
+		>
+			<UserEditReviewModal
+				onClose={close}
+				selectedReview={{
+					...review,
+					rent: 1200,
+					health: 2,
+					respect: 5,
+					moderation_reason: 'internal',
+				}}
+			/>
+		</NextIntlClientProvider>,
+	)
+	const landlord = screen.getByLabelText(labels.landlord)
+	await user.clear(landlord)
+	expect(screen.getByText(labels.submit)).toBeDisabled()
+	await user.type(landlord, 'New landlord')
+	await user.clear(screen.getByLabelText(labels.review))
+	await user.clear(screen.getByLabelText(labels.rent))
+	expect(screen.getByLabelText(labels.review)).toHaveValue('')
+	expect(screen.getByLabelText(labels.rent)).toHaveValue(null)
+	await user.type(screen.getByLabelText(labels['user-code']), 'my-code')
+	await user.click(screen.getByText(labels.submit))
+	await waitFor(() => expect(close).toHaveBeenCalledTimes(1))
+	expect(JSON.parse(fetcher.mock.calls[0][1]?.body as string)).toEqual({
+		id: 1,
+		user_code: 'my-code',
+		review: {
+			landlord: 'New landlord',
+			review: '',
+			rent: null,
+			repair: 4,
+			health: 2,
+			stability: 4,
+			privacy: 4,
+			respect: 5,
+		},
+	})
+})
+
+it('omits the postal field for Ireland', () => {
+	render(
+		<NextIntlClientProvider
+			locale='en-CA'
+			messages={{ ...englishAbout, ...englishReviews }}
+		>
+			<UserEditReviewModal
+				onClose={jest.fn()}
+				selectedReview={{ ...review, country_code: 'IE', zip: '' }}
+			/>
+		</NextIntlClientProvider>,
+	)
+	expect(screen.getByText('Ireland')).toBeVisible()
+	expect(
+		screen.queryByText(englishReviews['user-edit'].zip),
+	).not.toBeInTheDocument()
 })

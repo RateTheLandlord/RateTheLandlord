@@ -1,11 +1,13 @@
 import { ReviewModerationNotice } from '@/components/reviews/ReviewModerationNotice'
-import countries from '@/util/countries/countries.json'
-import { country_codes } from '@/util/helpers/getCountryCodes'
+import { REVIEW_TEXT_LIMIT } from '@/lib/review/submission'
+import { countryName } from '@/util/helpers/getCountryCodes'
 import { useEffect, useState } from 'react'
 
 import { Message } from '@/lib/review/types/Responses'
-import { getStates } from '@/util/countries/combineStates'
-import { UserReview } from '@/util/interfaces/Interfaces'
+import type {
+	UserReview,
+	UserUpdatedReview,
+} from '@/util/interfaces/Interfaces'
 import { useTranslations } from 'next-intl'
 import posthog from 'posthog-js'
 import { toast } from 'react-toastify'
@@ -22,19 +24,20 @@ const UserEditReviewModal = ({
 	selectedReview: UserReview
 }) => {
 	const t = useTranslations()
-	const [landlord, setLandlord] = useState<string>(
-		selectedReview?.landlord || '',
-	)
-	const [country, setCountry] = useState<string>(
-		selectedReview?.country_code || '',
-	)
-	const [city, setCity] = useState<string>(selectedReview?.city || '')
-	const [province, setProvince] = useState<string>(selectedReview?.state || '')
-	const [postal, setPostal] = useState<string>(selectedReview?.zip || '')
-	const [review, setReview] = useState<string>(selectedReview?.review || '')
-	const [rent, setRent] = useState<number | null>(
-		selectedReview?.rent != null ? Number(selectedReview.rent) : null,
-	)
+	const {
+		country_code,
+		city,
+		state,
+		zip,
+		repair,
+		health,
+		stability,
+		privacy,
+		respect,
+	} = selectedReview
+	const [landlord, setLandlord] = useState(selectedReview.landlord)
+	const [review, setReview] = useState(selectedReview.review ?? '')
+	const [rent, setRent] = useState(String(selectedReview.rent ?? ''))
 	const [userCode, setUserCode] = useState('')
 	const { submit, submitting, codeError } = useReviewCodeRequest()
 
@@ -47,18 +50,17 @@ const UserEditReviewModal = ({
 		checkLocalStorageUserKey()
 	}, [])
 
-	const isIreland = country === 'IE'
-
 	const onSubmitEditReview = async () => {
-		const editedReview = {
-			...selectedReview,
-			landlord: landlord,
-			country: country,
-			city: city,
-			state: province,
-			zip: postal,
-			review: review,
-			rent: rent !== null ? Number(rent) : null,
+		// The update endpoint requires the original ratings, but never changes location.
+		const editedReview: UserUpdatedReview = {
+			landlord: landlord.trim(),
+			review: review.trim(),
+			rent: rent === '' ? null : Number(rent),
+			repair,
+			health,
+			stability,
+			privacy,
+			respect,
 		}
 		const result = await submit('update', {
 			review: editedReview,
@@ -72,9 +74,9 @@ const UserEditReviewModal = ({
 			return
 		}
 
-		toast.success('Success!')
+		toast.success(t('user-edit.success'))
 		void fetch(
-			`/api/force-revalidate?path=${encodeURIComponent(landlord)}`,
+			`/api/force-revalidate?path=${encodeURIComponent(editedReview.landlord.toUpperCase())}`,
 		).catch(() => console.error('Revalidate Failed'))
 		posthog.capture('user_code.review_edited')
 		onClose()
@@ -94,100 +96,39 @@ const UserEditReviewModal = ({
 								id='landlord'
 								required
 								placeholder={t('user-edit.landlord')}
-								value={landlord ? landlord : selectedReview?.landlord}
+								maxLength={150}
+								value={landlord}
 								onChange={(e) => setLandlord(e.target.value)}
 								className='block w-full rounded-md border-gray-300 p-2 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm'
 								data-testid='create-review-form-landlord-1'
 							/>
 						</div>
 					</div>
-					<div className='sm:col-span-3'>
-						<label htmlFor='country' className='block text-sm text-gray-700'>
-							{t('user-edit.country')}
-						</label>
-						<div className='mt-1'>
-							<select
-								id='country'
-								name='country'
-								required
-								value={country ? country : selectedReview?.country_code}
-								onChange={(e) => setCountry(e.target.value)}
-								className='block w-full rounded-md border-gray-300 p-2 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm'
-							>
-								{country_codes.map((country) => {
-									return (
-										<option key={country} value={country}>
-											{countries[country as keyof typeof countries]}
-										</option>
-									)
-								})}
-							</select>
-						</div>
-					</div>
-					<div className='sm:col-span-2'>
-						<label htmlFor='city' className='block text-sm text-gray-700'>
-							{t('user-edit.city')}
-						</label>
-						<div className='mt-1'>
-							<input
-								type='text'
-								name='city'
-								id='city'
-								placeholder={t('user-edit.city')}
-								value={city ? city : selectedReview?.city}
-								required
-								onChange={(e) => setCity(e.target.value)}
-								className='block w-full rounded-md border-gray-300 p-2 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm'
-								data-testid='create-review-form-city-1'
-							/>
-						</div>
-					</div>
-					<div className='sm:col-span-2'>
-						<label htmlFor='region' className='block text-sm text-gray-700'>
-							{t('user-edit.state')}
-						</label>
-						<div className='mt-1'>
-							<select
-								id='region'
-								name='region'
-								required
-								value={province ? province : selectedReview?.state}
-								onChange={(e) => setProvince(e.target.value)}
-								className='block w-full rounded-md border-gray-300 p-2 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm'
-							>
-								<option>{province}</option>
-
-								{getStates(country).map((province) => (
-									<option key={province.value} value={province.value}>
-										{province.name}
-									</option>
-								))}
-							</select>
-						</div>
-					</div>
-					{isIreland ? null : (
-						<div className='sm:col-span-2'>
-							<label
-								htmlFor='postal-code'
-								className='block text-sm text-gray-700'
-							>
-								{t('user-edit.zip')}
-							</label>
-							<div className='mt-1'>
-								<input
-									type='text'
-									name='postal-code'
-									id='postal-code'
-									placeholder={t('user-edit.zip')}
-									required
-									value={postal ? postal : selectedReview?.zip}
-									onChange={(e) => setPostal(e.target.value)}
-									className='block w-full rounded-md border-gray-300 p-2 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm'
-									data-testid='create-review-form-postal-code-1'
-								/>
+					<div className='my-3 rounded-md bg-gray-50 p-3 text-sm text-gray-900'>
+						<p className='mb-2 font-medium'>
+							{t('user-edit.location-readonly')}
+						</p>
+						<dl className='grid grid-cols-2 gap-2'>
+							<div>
+								<dt className='text-gray-600'>{t('user-edit.country')}</dt>
+								<dd>{countryName(country_code) || country_code}</dd>
 							</div>
-						</div>
-					)}
+							<div>
+								<dt className='text-gray-600'>{t('user-edit.city')}</dt>
+								<dd>{city}</dd>
+							</div>
+							<div>
+								<dt className='text-gray-600'>{t('user-edit.state')}</dt>
+								<dd>{state}</dd>
+							</div>
+							{country_code !== 'IE' && zip && (
+								<div>
+									<dt className='text-gray-600'>{t('user-edit.zip')}</dt>
+									<dd>{zip}</dd>
+								</div>
+							)}
+						</dl>
+					</div>
 					<div className='sm:col-span-2'>
 						<label htmlFor='rent' className='block text-sm text-gray-700'>
 							{t('user-edit.rent')}
@@ -198,9 +139,9 @@ const UserEditReviewModal = ({
 								name='rent'
 								id='rent'
 								placeholder={t('user-edit.rent')}
-								required
-								value={rent ? rent : selectedReview?.rent || ''}
-								onChange={(e) => setRent(Number(e.target.value))}
+								min={0}
+								value={rent}
+								onChange={(e) => setRent(e.target.value)}
 								className='block w-full rounded-md border-gray-300 p-2 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm'
 								data-testid='create-review-form-rent-1'
 							/>
@@ -216,7 +157,8 @@ const UserEditReviewModal = ({
 							id='review'
 							className='block w-full rounded-md border-gray-300 p-2 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm'
 							onChange={(e) => setReview(e.target.value)}
-							value={review ? review : selectedReview?.review}
+							maxLength={REVIEW_TEXT_LIMIT}
+							value={review}
 							data-testid='edit-review-modal-1'
 						/>
 					</div>
@@ -249,12 +191,15 @@ const UserEditReviewModal = ({
 				</div>
 				<div className='mt-5 gap-2 sm:mt-4 sm:flex sm:flex-row-reverse'>
 					<Button
-						disabled={submitting}
+						label={t('user-edit.submit')}
+						disabled={submitting || !landlord.trim() || Number(rent) < 0}
 						onClick={() => void onSubmitEditReview()}
 					>
 						{t('user-edit.submit')}
 					</Button>
-					<ButtonLight onClick={onClose}>{t('user-edit.cancel')}</ButtonLight>
+					<ButtonLight type='button' onClick={onClose}>
+						{t('user-edit.cancel')}
+					</ButtonLight>
 				</div>
 			</>
 		</ModalShell>
