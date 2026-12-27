@@ -35,6 +35,16 @@ export interface Review {
 	suspicious_reason: string | null
 }
 
+export type DeletedReview = Pick<
+	Review,
+	| 'landlord'
+	| 'review'
+	| 'admin_approved'
+	| 'delete_reason'
+	| 'restore_reason'
+	| 'restored_by'
+> & { id: number; delete_date: string }
+
 export interface UserReview {
 	id?: number
 	landlord: string

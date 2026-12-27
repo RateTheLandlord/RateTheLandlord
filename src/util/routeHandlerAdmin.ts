@@ -9,5 +9,6 @@ export async function getAdminRouteAuth(requiredAdminId?: string) {
 		user?.role === 'ADMIN' &&
 		(!requiredAdminId || user.admin_id === requiredAdminId)
 
-	return { response, authorized }
+	const adminId = typeof user?.admin_id === 'string' ? user.admin_id : undefined
+	return { response, authorized, adminId }
 }

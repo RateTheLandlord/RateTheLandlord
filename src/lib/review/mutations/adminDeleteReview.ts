@@ -1,12 +1,31 @@
 import sql from '@/lib/db'
 import dayjs from 'dayjs'
-import { Review } from '@/util/interfaces/Interfaces'
+import type { DeletedReview } from '@/util/interfaces/Interfaces'
 
-export async function getDeleted(): Promise<Review[]> {
-	const reviews = await sql<
-		Review[]
-	>`SELECT * FROM review WHERE delete_date IS NOT NULL;`
-	return reviews
+export async function getDeleted(): Promise<DeletedReview[]> {
+	return sql<DeletedReview[]>`
+		SELECT id, landlord, review, admin_approved, delete_date, delete_reason,
+			restore_reason, restored_by
+		FROM review
+		WHERE delete_date IS NOT NULL
+	`
+}
+
+export async function restoreReview(
+	id: number,
+	deletionDate: string,
+	reason: string | null,
+	adminId: string,
+): Promise<boolean> {
+	const date = dayjs().format('DD/MM/YYYY')
+	const result = await sql`
+		UPDATE review
+		SET delete_date = NULL, delete_reason = NULL, deleted_by = NULL,
+			restore_date = ${date}, restore_reason = ${reason},
+			restored_by = array_prepend(${adminId + ' on ' + date}::text, restored_by)
+		WHERE id = ${id} AND delete_date = ${deletionDate}
+	`
+	return result.count > 0
 }
 
 export async function deleteReview(id: number): Promise<boolean> {

@@ -1,6 +1,7 @@
 import type { ComponentType } from 'react'
 
 import type {
+	DeletedReview,
 	Keywords,
 	Resource,
 	Review,
@@ -52,10 +53,10 @@ export type ModalPropsMap = {
 		selectedReview: UserReview
 	}
 	restoreReview: {
-		selectedReview: Review
+		selectedReview: DeletedReview
 	}
 	deleteNow: {
-		selectedReview: Review
+		selectedReview: DeletedReview
 	}
 	adminRemoveReview: {
 		selectedReview: Review
