@@ -1,3 +1,5 @@
+import { REPORT_REVIEW_ACTION } from '@/lib/captcha/reviewActions'
+import { reviewRequirements } from '@/lib/captcha/reviewRequirements'
 import { verifyToken } from '@/lib/captcha/verifyToken'
 import { reportReview } from '@/lib/review/mutations/reportReview'
 import { handleCorsPreflight, withCors } from '@/util/routeHandlerCors'
@@ -29,7 +31,10 @@ export async function POST(request: Request) {
 		)
 	}
 
-	const captcha = await verifyToken(body.captchaToken)
+	const captcha = await verifyToken(
+		body.captchaToken,
+		reviewRequirements(REPORT_REVIEW_ACTION),
+	)
 
 	if (!captcha) {
 		return withCors(

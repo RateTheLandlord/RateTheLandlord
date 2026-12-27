@@ -11,7 +11,7 @@ type CaptchaRequirements = { action: string; minimumScore: number }
 
 export async function verifyToken(
 	token: string,
-	requirements?: CaptchaRequirements,
+	requirements: CaptchaRequirements,
 ): Promise<boolean> {
 	const secret = process.env.CAPTCHA_SECRET_KEY
 
@@ -39,16 +39,28 @@ export async function verifyToken(
 		}
 
 		const result = (await response.json()) as CaptchaResponse
-		if (result.success !== true) return false
-		if (!requirements) return true
-
-		return (
-			!result['error-codes']?.length &&
-			result.action === requirements.action &&
-			typeof result.score === 'number' &&
-			result.score >= requirements.minimumScore &&
-			result.score <= 1
+		if (
+			result.success !== true ||
+			result['error-codes']?.length ||
+			result.action !== requirements.action ||
+			typeof result.score !== 'number' ||
+			!Number.isFinite(result.score) ||
+			result.score < 0 ||
+			result.score > 1
 		)
+			return false
+
+		if (
+			process.env.NODE_ENV === 'production' &&
+			process.env.NEXT_PUBLIC_ENVIRONMENT === 'development'
+		) {
+			console.info('Staging reCAPTCHA score', {
+				action: requirements.action,
+				score: result.score,
+				minimumScore: requirements.minimumScore,
+			})
+		}
+		return result.score >= requirements.minimumScore
 	} catch {
 		return false
 	}

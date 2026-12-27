@@ -336,7 +336,11 @@ Never commit secrets or expose server-only credentials to client-side code.
 
 ### CAPTCHA
 
-Google reCAPTCHA protects review submission. Self-service edits and removals also use it for an extra verification step after failed review-code attempts reach the retry limit.
+Review submission (`review_form`) and reporting (`report_modal`) each require their own reCAPTCHA action and a score at or above the server threshold. Self-service edits and removals keep the separate `review_code_retry` check after failed review-code attempts reach the retry limit.
+
+The server reads `CAPTCHA_SUBMIT_MIN_SCORE` and `CAPTCHA_REPORT_MIN_SCORE` independently. Each accepts a number greater than 0 and at most 1. Missing, invalid or zero values use 0.5, the [Google starting point](https://developers.google.com/recaptcha/docs/v3). Neither variable is required.
+
+On staging, submit a test review and report it using normal browser sessions. Check the HTTP outcomes and the `Staging reCAPTCHA score` lines in the dev container logs. These lines contain only the expected action, observed score and threshold. They appear only in production-mode servers built with `NEXT_PUBLIC_ENVIRONMENT=development`. A score below the threshold returns 401 without saving the submission or report. Compare several legitimate samples before tuning either threshold. Check each action in the reCAPTCHA console after rollout because production traffic can score differently.
 
 Configure the public site key and server-side secret to test the relevant functionality locally. Ensure the CAPTCHA provider permits the hostname used by your development environment.
 

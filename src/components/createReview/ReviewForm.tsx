@@ -1,5 +1,6 @@
 'use client'
 
+import { SUBMIT_REVIEW_ACTION } from '@/lib/captcha/reviewActions'
 import { ReviewModerationNotice } from '@/components/reviews/ReviewModerationNotice'
 import { REVIEW_TEXT_LIMIT } from '@/lib/review/submission'
 import { ReviewResponseStatus } from '@/lib/review/types/Responses'
@@ -152,7 +153,7 @@ function ReviewForm(): JSX.Element {
 		let data: ReviewResponseStatus
 
 		try {
-			const token = await executeRecaptcha('review_form')
+			const token = await executeRecaptcha(SUBMIT_REVIEW_ACTION)
 
 			if (!token) throw new Error('reCAPTCHA token missing')
 

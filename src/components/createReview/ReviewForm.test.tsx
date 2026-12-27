@@ -12,6 +12,11 @@ jest.mock('next/router', () => ({
 	useRouter: jest.fn(),
 }))
 
+const mockExecuteRecaptcha = jest.fn().mockResolvedValue('mock-token')
+jest.mock('next-recaptcha-v3', () => ({
+	useReCaptcha: () => ({ executeRecaptcha: mockExecuteRecaptcha }),
+}))
+
 const mockOpenModal = jest.fn()
 
 jest.mock('@/components/modal/ModalContext', () => ({
@@ -195,6 +200,7 @@ describe('create-review/ReviewForm component should submit multi-step create-rev
 		expect(submitReviewButton).toBeEnabled()
 
 		await userEvent.click(submitReviewButton)
+		expect(mockExecuteRecaptcha).toHaveBeenCalledWith('review_form')
 		expect(global.fetch).toHaveBeenCalledWith(
 			'/api/review/submit-review',
 			expect.objectContaining({
