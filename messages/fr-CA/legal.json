@@ -35,7 +35,7 @@
 			"analytics": {
 				"heading": "6. Services d’analyse",
 				"paragraphs": [
-					"Nous utilisons PostHog pour compter les visites et comprendre comment les gens utilisent le site. Nous transmettons les catégories de pages et des renseignements de base sur les interactions, comme le nombre de résultats de recherche. PostHog peut traiter votre adresse IP et des renseignements sur votre navigateur pour produire ces mesures.",
+					"Nous utilisons PostHog pour compter les visites et comprendre comment les gens utilisent le site. Nous transmettons les catégories de pages et des renseignements de base sur les interactions, comme le nombre de résultats de recherche. Si vous arrivez d’un site reconnu, nous transmettons aussi son nom de domaine, par exemple google.ca. Nous excluons le chemin de la page de provenance et les termes de recherche. PostHog peut traiter votre adresse IP et des renseignements sur votre navigateur pour produire ces mesures.",
 					"Si vous autorisez les témoins d’analyse, PostHog utilise un témoin et le stockage du navigateur pour reconnaître les visites. Si vous refusez, PostHog mesure les visites sans conserver d’identifiant d’analyse dans votre navigateur et utilise un identifiant généré côté serveur pour produire des statistiques globales. Nous désactivons l’enregistrement des sessions et la création de profils individuels.",
 					"Vous pouvez modifier votre choix dans les Paramètres des témoins, au bas de la page. Si vous refusez après avoir autorisé les témoins d’analyse, les données de suivi de PostHog sont effacées du stockage de votre navigateur."
 				]

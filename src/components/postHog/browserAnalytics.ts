@@ -75,9 +75,58 @@ const safeProperties = new Set([
 	'tab',
 ])
 
+// Only send known public sources. A full hostname can identify a private workspace.
+const referralDomains = [
+	'google.com',
+	'google.ca',
+	'google.co.uk',
+	'google.com.au',
+	'bing.com',
+	'duckduckgo.com',
+	'search.yahoo.com',
+	'ecosia.org',
+	'reddit.com',
+	'facebook.com',
+	'instagram.com',
+	'linkedin.com',
+	't.co',
+	'x.com',
+	'twitter.com',
+	'bsky.app',
+	'youtube.com',
+	'chatgpt.com',
+	'perplexity.ai',
+]
+
+function referralProperties() {
+	if (!document.referrer)
+		return { $referring_domain: '$direct', $referrer: '$direct' }
+	try {
+		const url = new URL(document.referrer)
+		if (
+			!['http:', 'https:'].includes(url.protocol) ||
+			url.hostname === window.location.hostname
+		)
+			return {}
+		const domain = referralDomains.find(
+			(source) =>
+				url.hostname === source || url.hostname.endsWith(`.${source}`),
+		)
+		if (domain)
+			return {
+				$referring_domain: domain,
+				$referrer: `${url.protocol}//${domain}/`,
+			}
+	} catch {
+		// Leave malformed and unrecognized sources unattributed.
+	}
+	return {}
+}
+
 function filterBrowserEvent(event: CaptureResult): CaptureResult | null {
 	if (
 		choice === 'pending' ||
+		(choice === 'denied' && event.properties.$cookieless_mode !== true) ||
 		(event.event.startsWith('$') && event.event !== '$pageview')
 	) {
 		return null
@@ -86,6 +135,7 @@ function filterBrowserEvent(event: CaptureResult): CaptureResult | null {
 	const prefix = segments[0] === 'fr-CA' ? '/fr-CA' : ''
 	const section = segments[prefix ? 1 : 0]
 	const page = section ? (publicSections.has(section) ? section : 'other') : ''
+	const pathname = `${prefix}/${page}`
 	const properties = Object.fromEntries(
 		Object.entries(event.properties).filter(([key]) => safeProperties.has(key)),
 	)
@@ -95,7 +145,12 @@ function filterBrowserEvent(event: CaptureResult): CaptureResult | null {
 		timestamp: event.timestamp,
 		properties: {
 			...properties,
-			$current_url: `${window.location.origin}${prefix}/${page}`,
+			...referralProperties(),
+			// PostHog needs both host and user agent to ingest cookieless events.
+			...(choice === 'denied' ? { $raw_user_agent: navigator.userAgent } : {}),
+			$host: window.location.host,
+			$pathname: pathname,
+			$current_url: `${window.location.origin}${pathname}`,
 			$process_person_profile: false,
 		},
 	}
