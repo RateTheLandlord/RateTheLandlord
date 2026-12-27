@@ -263,7 +263,7 @@ const Review = ({ view, affiliate, setLocationOpen }: ReviewProps) => {
 
 			<div className='w-full'>
 				<div className='flex w-full justify-end px-4 lg:hidden'>
-					<ButtonLight onClick={() => setMobileFiltersOpen(true)}>
+					<ButtonLight type='button' onClick={() => setMobileFiltersOpen(true)}>
 						{t('filters')}
 					</ButtonLight>
 				</div>

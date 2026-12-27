@@ -2,7 +2,7 @@
  * @jest-environment jsdom
  */
 
-import { render } from '@/test-utils'
+import { render, screen } from '@/test-utils'
 import { axe, toHaveNoViolations } from 'jest-axe'
 import { Provider } from 'react-redux'
 import { store } from '@/redux/store'
@@ -11,7 +11,7 @@ expect.extend(toHaveNoViolations)
 
 describe('CityMobileFilter Component', () => {
 	it('Should not have a11y violation', async () => {
-		const { container } = render(
+		render(
 			<Provider store={store}>
 				<CityMobileFilters
 					mobileFiltersOpen={true}
@@ -21,7 +21,9 @@ describe('CityMobileFilter Component', () => {
 				/>
 			</Provider>,
 		)
-		const result = await axe(container)
+		const result = await axe(
+			screen.getByRole('dialog', { name: 'filters.title' }),
+		)
 		expect(result).toHaveNoViolations()
 	})
 })

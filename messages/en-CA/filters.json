@@ -1,6 +1,8 @@
 {
 	"filters": {
 		"title": "Filters",
+		"close": "Close filters",
+		"clear-search": "Clear search",
 		"load-error": "We couldn’t load the results.",
 		"retry": "Try again",
 		"no-results": "No results found",
