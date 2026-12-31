@@ -117,8 +117,8 @@
 	"overrides": {
 		"eslint": "$eslint",
 		"@types/react": "$@types/react",
-		"glob": "14.0.6",
-		"minimatch@^10.2.2": "11.0.10",
+		"glob": "15.0.14",
+		"minimatch@^10.2.2": "11.0.25",
 		"parse5": "8.1.1"
 	},
 	"lint-staged": {
