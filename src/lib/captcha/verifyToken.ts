@@ -15,9 +15,23 @@ export async function verifyToken(
 ): Promise<boolean> {
 	const secret = process.env.CAPTCHA_SECRET_KEY
 
-	if (!secret || typeof token !== 'string' || token.trim().length === 0) {
+	const staging =
+		process.env.NODE_ENV === 'production' &&
+		process.env.NEXT_PUBLIC_ENVIRONMENT === 'development'
+
+	// Log only the expected action and fixed categories. Provider data can contain user input.
+	function reject(reason: string) {
+		if (staging) {
+			console.info('Staging reCAPTCHA rejected', {
+				action: requirements.action,
+				reason,
+			})
+		}
 		return false
 	}
+
+	if (!secret) return reject('missing-secret')
+	if (typeof token !== 'string' || !token.trim()) return reject('missing-token')
 
 	try {
 		const body = new URLSearchParams({
@@ -34,26 +48,32 @@ export async function verifyToken(
 			signal: AbortSignal.timeout(5000),
 		})
 
-		if (!response.ok) {
-			return false
-		}
+		if (!response.ok) return reject('provider-http-error')
 
 		const result = (await response.json()) as CaptchaResponse
+		const errors = result['error-codes']
+		if (errors?.length) {
+			if (
+				errors.includes('invalid-input-secret') ||
+				errors.includes('missing-input-secret')
+			)
+				return reject('invalid-secret')
+			if (errors.includes('timeout-or-duplicate'))
+				return reject('expired-or-reused-token')
+			if (errors.includes('Over free quota.')) return reject('over-quota')
+			return reject('provider-error')
+		}
+		if (result.success !== true) return reject('verification-failed')
+		if (result.action !== requirements.action) return reject('action-mismatch')
 		if (
-			result.success !== true ||
-			result['error-codes']?.length ||
-			result.action !== requirements.action ||
 			typeof result.score !== 'number' ||
 			!Number.isFinite(result.score) ||
 			result.score < 0 ||
 			result.score > 1
 		)
-			return false
+			return reject('invalid-score')
 
-		if (
-			process.env.NODE_ENV === 'production' &&
-			process.env.NEXT_PUBLIC_ENVIRONMENT === 'development'
-		) {
+		if (staging) {
 			console.info('Staging reCAPTCHA score', {
 				action: requirements.action,
 				score: result.score,
@@ -62,6 +82,6 @@ export async function verifyToken(
 		}
 		return result.score >= requirements.minimumScore
 	} catch {
-		return false
+		return reject('provider-unavailable-or-invalid-response')
 	}
 }
