@@ -340,7 +340,25 @@ Review submission (`review_form`) and reporting (`report_modal`) each require th
 
 The server reads `CAPTCHA_SUBMIT_MIN_SCORE` and `CAPTCHA_REPORT_MIN_SCORE` independently. Each accepts a number greater than 0 and at most 1. Missing, invalid or zero values use 0.5, the [Google starting point](https://developers.google.com/recaptcha/docs/v3). Neither variable is required.
 
-On staging, submit a test review and report it using normal browser sessions. Check the HTTP outcomes and the `Staging reCAPTCHA score` lines in the dev container logs. These lines contain only the expected action, observed score and threshold. They appear only in production-mode servers built with `NEXT_PUBLIC_ENVIRONMENT=development`. A score below the threshold returns 401 without saving the submission or report. Compare several legitimate samples before tuning either threshold. Check each action in the reCAPTCHA console after rollout because production traffic can score differently.
+#### Verify staging before a release
+
+Submit a test review and report it using a normal browser session. Check the HTTP outcomes and inspect the staging container logs from the deployments directory.
+
+```bash
+docker compose logs --since=15m dev-ratethelandlord | grep -A 4 'Staging reCAPTCHA'
+```
+
+Only production-mode builds with `NEXT_PUBLIC_ENVIRONMENT=development` emit these diagnostics. A score entry shows the expected action, observed score and minimum. A score below the minimum returns HTTP 401 before saving the submission or report. A rejection entry instead identifies an earlier failure, such as an invalid secret, expired token, action mismatch or unavailable provider. Never share tokens, secrets or raw provider responses.
+
+Compare several legitimate samples for each action before changing a threshold. Check both actions in the reCAPTCHA console after rollout because production traffic can score differently.
+
+#### Automated staging tests
+
+Google [recommends a separate key for automated tests](https://developers.google.com/recaptcha/docs/faq). For repeatable Playwright runs on the password-protected dev site, [create a score-based testing key](https://docs.cloud.google.com/recaptcha/docs/create-key-website) restricted to `dev.ratethelandlord.org` with a fixed passing score. Keep the production key and secret separate.
+
+1. Set `NEXT_PUBLIC_CAPTCHA_SITE_KEY` in the **Development** GitHub environment before building the dev image. Next.js embeds the site key at build time.
+2. Put the matching [legacy SiteVerify secret](https://docs.cloud.google.com/recaptcha/docs/verify) in the staging server's `CAPTCHA_SECRET_KEY` in `.env.dev`. Recreate the dev service with the matching image and runtime configuration together. A restart alone will not reread the environment file.
+3. Run the Playwright release gate against staging. A fixed score tests the integration and action names. Use real browser sessions with a normal scoring key for threshold calibration. Never use a fixed-score key in production.
 
 Configure the public site key and server-side secret to test the relevant functionality locally. Ensure the CAPTCHA provider permits the hostname used by your development environment.
 
